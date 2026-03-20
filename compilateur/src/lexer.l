@@ -14,3 +14,6 @@ TYPE    "int"|"bool"
 "const"    { 
     return tCONST;
 }
+
+"printf"[.] printf("")
+V printf("varibale")
