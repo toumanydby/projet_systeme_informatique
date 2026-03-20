@@ -23,3 +23,20 @@ main()
     printf(calcul);
     printf(grand_nombre);
 }
+
+"="     { return tAFFECT; }
+
+
+"\n"    { return tLINEBREAK; }
+[ \t]+  { return tTAB; }
+
+","     { return tCOMMA; }
+";"     { return tEOL; }
+
+"/\*.*\*/"              { return tCOMMENT; }
+"printf"\({V}+\)  {printf("la fonction print qui affiche le contenu de la variable: %s\n", yytext);}
+
+[0-9]+                  { return tNB; }
+[0-9]+[eE][+-]?[0-9]+   { return tNBEXP; }
+
+{V} { return tVAR; }
