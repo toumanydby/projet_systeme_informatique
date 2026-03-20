@@ -11,8 +11,8 @@ V   [A-Za-z][A-Za-z0-9_]*
 "main"  {printf("le main de notre programme\n");}
 "{"   {printf("voici une accolade ouvrante\n");}
 "}"  { printf("voici une accolade fermante\n");}
-"const"{V} {printf("voici une constante et son nom %s\n", yytext);}
-"int"{V} {printf("voici un entier et son nom %s\n", yytext);}
+"int"  { printf("voici un entier\n");}
+"const"  { printf("voici une constante\n");}
 "==" {printf("egalité\n");}
 "-"	 {printf("soustraction\n");}
 "+"	 {printf("addition\n"); }
@@ -24,12 +24,13 @@ V   [A-Za-z][A-Za-z0-9_]*
 [ \t]+   {printf("tabulation ou espace\n");}
 "," {printf("virgule\n");}
 ";" {printf("end of instruction\n");}
-"/\*.*\*/"  {printf("commentaire");}
-"printf"\({V}+\)  {printf("la fonction print qui affiche le contenu de la variable: %s\n", yytext);}
+"/\*.*\*/"  {printf("commentaire");} // 
+"printf"    {printf("la fonction print\n");}
 [0-9]+  {printf("voici un nombre\n");}
 [0-9]+[eE][+-]?[0-9]+   {printf("voici une exponentielle\n");}
 "=" {printf("affectation\n");}
-{V}   {printf("une variable\n");}
+{V}   {printf("une variable de nom: %s\n", yytext);}
+.   {printf("Aucun token %s\n", yytext);}
 
 
 %% 
