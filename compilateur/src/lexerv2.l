@@ -14,7 +14,7 @@ V   [A-Za-z][A-Za-z0-9_]*
 "int"   { return tINT;  }
 "const" { return tCONST;}
 "=="    { return tEQUAL;}
-"-"	    { return tSOUS; }
+"-"	    { return tSUB; }
 "+"	    { return tADD;  }
 "*"	    { return tMULT; }
 "/"	    { return tDIV;  }
@@ -24,14 +24,21 @@ V   [A-Za-z][A-Za-z0-9_]*
 "\n"    { return tLINEBREAK; }
 [ \t]+  { return tTAB; }
 ","     { return tCOMMA; }
-";"     { return tEOL; }
+";"     { return tSEMICOL; }
 "/\*.*\*/"              { return tCOMMENT; } //TODO: to fix, not working
-"printf"\({V}+\)  {printf("la fonction print qui affiche le contenu de la variable: %s\n", yytext);}
+"printf"  { return tPRINT; }
 
-[0-9]+                  { return tNB; }
+[0-9]+  {   
+            yylval.nb = atoi(yytext); 
+            return tNB;
+        }
+
 [0-9]+[eE][+-]?[0-9]+   { return tNBEXP; }
 
-{V} { return tVAR; }
+{V} { 
+	    yylval.var = yytext[0];
+        return tVAR; 
+    }
 
 %% 
 int yywrap()
