@@ -24,7 +24,7 @@ V   [A-Za-z][A-Za-z0-9_]*
 [ \t]+   {printf("tabulation ou espace\n");}
 "," {printf("virgule\n");}
 ";" {printf("end of instruction\n");}
-"/\*.*\*/"  {printf("commentaire");} // 
+"/\*.*\*/"  {printf("commentaire");} //TODO: ne fonctionne pas pour l'instant, to fix
 "printf"    {printf("la fonction print\n");}
 [0-9]+  {printf("voici un nombre\n");}
 [0-9]+[eE][+-]?[0-9]+   {printf("voici une exponentielle\n");}

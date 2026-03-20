@@ -20,18 +20,18 @@ V   [A-Za-z][A-Za-z0-9_]*
 "/"	    { return tDIV;  }
 "("	    { return tPO;   }
 ")"	    { return tPF;   }
-"\n"   {printf("retour a la ligne\n");}
-[ \t]+   {printf("tabulation ou espace\n");}
-"," {printf("virgule\n");}
-";" {printf("end of instruction\n");}
-"/\*.*\*/"  {printf("commentaire");} // 
-"printf"    {printf("la fonction print\n");}
-[0-9]+  {printf("voici un nombre\n");}
-[0-9]+[eE][+-]?[0-9]+   {printf("voici une exponentielle\n");}
-"=" {printf("affectation\n");}
-{V}   {printf("une variable de nom: %s\n", yytext);}
-.   {printf("Aucun token %s\n", yytext);}
+"="     { return tAFFECT; }
+"\n"    { return tLINEBREAK; }
+[ \t]+  { return tTAB; }
+","     { return tCOMMA; }
+";"     { return tEOL; }
+"/\*.*\*/"              { return tCOMMENT; } //TODO: to fix, not working
+"printf"\({V}+\)  {printf("la fonction print qui affiche le contenu de la variable: %s\n", yytext);}
 
+[0-9]+                  { return tNB; }
+[0-9]+[eE][+-]?[0-9]+   { return tNBEXP; }
+
+{V} { return tVAR; }
 
 %% 
 int yywrap()
