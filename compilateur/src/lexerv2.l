@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "y.tab.h"
 %}
 
 TYPE    "int"|"bool"
@@ -13,6 +14,7 @@ V   [A-Za-z][A-Za-z0-9_]*
 "}"     { return tACF;  }
 "int"   { return tINT;  }
 "const" { return tCONST;}
+"void"  { return tVOID; }
 "=="    { return tEQUAL;}
 "-"	    { return tSUB; }
 "+"	    { return tADD;  }
@@ -21,33 +23,27 @@ V   [A-Za-z][A-Za-z0-9_]*
 "("	    { return tPO;   }
 ")"	    { return tPF;   }
 "="     { return tAFFECT; }
-"\n"    { return tLINEBREAK; }
-[ \t]+  { return tTAB; }
 ","     { return tCOMMA; }
 ";"     { return tSEMICOL; }
-"/\*.*\*/"              { return tCOMMENT; } //TODO: to fix, not working
 "printf"  { return tPRINT; }
 
+[ \t\n]+  ; 
 [0-9]+  {   
             yylval.nb = atoi(yytext); 
             return tNB;
         }
-
-[0-9]+[eE][+-]?[0-9]+   { return tNBEXP; }
-
-{V} { 
-	    yylval.var = yytext[0];
+[0-9]+[eE][+-]?[0-9]+   { 
+                        yylval.nb = atoi(yytext);
+                        return tNBEXP; 
+                        }
+{V} {
+        yylval.var = malloc(yyleng); 
+        strcpy(yylval.var, yytext);
         return tVAR; 
     }
 
 %% 
 int yywrap()
 {
-    return 1;
-}
-
-int main()
-{
-    yylex();
     return 1;
 }

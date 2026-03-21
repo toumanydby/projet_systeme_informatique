@@ -1,18 +1,16 @@
 %{
 #include <stdlib.h>
 #include <stdio.h>
-int var[26];
 void yyerror(char *s);
 %}
 
-%union { int nb; char var; }
-%token tMAIN tACO tACF tINT tCONST tEQUAL tSUB tADD tMULT TDIV tPO tPF tAFFECT tLINEBREAK tTAB tCOMMA tSEMICOL tCOMMENT tPRINT
+%union { int nb; char *var; }
+%token tMAIN tACO tACF tINT tCONST tEQUAL tSUB tADD tMULT TDIV tPO tPF tAFFECT tLINEBREAK tTAB tCOMMA tSEMICOL tCOMMENT tPRINT tVOID
 
 %token <nb> tNB tNBEXP
 %token <var> tVAR
 
-%type <nb> //TODO
-%type <var> //TODO
+%type <nb> Expression
 
 %right tAFFECT
 %left tADD tSUB
@@ -22,28 +20,69 @@ void yyerror(char *s);
 
 %%
 
-Compilateur : tMAIN tPO tPF tACO Corps tACF {printf("Programme valide\n");}
+/* Program:  Functions ; 
 
-Corps : Declaration Instruction {printf("Cors du programme valide\n");}
+Functions: Function Functions
+         | Function 
+         ; */
 
-Declaration : tINT tVAR tSEMICOL {printf("Declaration sans affectation valide de la variable : %c\n", $2);}
-            | tINT tVAR tAFFECT tNB tSEMICOL {printf("Declaration avec affectation d'un nombre valide de la variable : %c\n", $2);}
-            | tINT tVAR tAFFECT tNBEXP tSEMICOL {printf("Declaration avec affectation d'un nombre exponentielle valide de la variable : %c\n", $2);}
-            | tCONST tINT tVAR tAFFECT tNB tSEMICOL {printf("Declaration avec affectation d'une constante valide de nom : %c\n", $3);}
-            | tCONST tINT tVAR tAFFECT tNBEXP tSEMICOL {printf("Declaration avec affectation d'un nombre exponentielle à une constante de nom : %c\n", $3);}
+/* Function: tINT tMAIN tPO Params tPF {printf("")} Corps
+        ;
+         */
+
+/* Params: tINT tVAR
+      | tVOID 
+      | Params tCOMMA tINT tVAR
+      ; */
+
+
+Compilateur : tMAIN tPO tPF {printf("Programme main valide\n");} Corps
+            {printf("Programme main valide\n");}
+            ;
+            
+Corps : tACO Declarations Instructions tACF {printf("Corps du programme valide\n");}
+
+Declarations: Declaration Declarations
+            | /* vide */
             ;
 
-Instruction : tVAR tAFFECT Expression tSEMICOL {printf("Affectation expression à la variable : %c", $1);}
-            | tPRINT tPO tVAR tPF tSEMICOL {printf("Affichage de : %c", $3);}
+Declaration : tINT tVAR tSEMICOL {printf("Declaration sans affectation valide de la variable : %s\n", $2);}
+            | tINT tVAR tAFFECT Expression tSEMICOL {printf("Declaration avec affectation d'un nombre valide de la variable : %s\n", $2);}
+            | tCONST tINT tVAR tAFFECT Expression tSEMICOL {printf("Declaration avec affectation d'une constante valide de nom : %s\n", $3);}
+            | tINT tVAR tCOMMA LineDeclaration {printf("Declaration de plusieurs variables de type int\n");}
+            | tINT tVAR tAFFECT Expression tCOMMA LineDeclaration {printf("Declaration avec affectation de plusieurs variables de type int\n");} 
+            | tCONST tVAR tCOMMA LineDeclaration {printf("Declaration de plusieurs variables de type const\n");}
+            | tCONST tVAR tAFFECT Expression tCOMMA LineDeclaration {printf("Declaration avec affectation de plusieurs variables de type const\n");} 
+            ;
+
+LineDeclaration : tVAR tAFFECT Expression tCOMMA LineDeclaration
+                | tVAR tAFFECT Expression tSEMICOL
+                ;
+
+Instructions: Instruction Instructions
+            | /* vide */
+            ;
+
+Instruction : tVAR tAFFECT Expression tSEMICOL {printf("Affectation expression à la variable : %s\n", $1);}
+            | tPRINT tPO Expression tPF tSEMICOL {printf("Affichage d'une expression\n");}
             ;
         
-Expression : 
+Expression : Expression tADD Expression { printf("Addition de : %d et %d\n", $1, $3); $$ = $1 + $3; }
+           | Expression tSUB Expression { printf("Soustraction de : %d et %d\n", $1, $3); $$ = $1 - $3; }
+           | Expression tMULT Expression { printf("Multiplication de : %d et %d\n", $1, $3); $$ = $1 * $3; }
+           | Expression tDIV Expression { printf("Division de : %d et %d\n", $1, $3); $$ = $1 / $3; }
+           | tNB { printf("Nombre : %d\n", $1);}
+           | tNBEXP { printf("Nombre exponentiel : %d\n", $1);}
+           | tVAR { printf("Variable : %s\n", $1);}
+           ;
 
 %%
 
 int main(void) {
   printf("Compilateur\n"); 
-  yyparse();
-  return 0;
+  return yyparse();
 }
 
+yyerror(char *s) {
+  fprintf(stderr, "Erreur: %s\n", s);
+}
