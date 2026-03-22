@@ -2,10 +2,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 void yyerror(char *s);
+int yylex();
 %}
 
 %union { int nb; char *var; }
-%token tMAIN tACO tACF tINT tCONST tEQUAL tSUB tADD tMULT TDIV tPO tPF tAFFECT tLINEBREAK tTAB tCOMMA tSEMICOL tCOMMENT tPRINT tVOID
+%token tMAIN tACO tACF tINT tCONST tEQUAL tSUB tADD tMULT tDIV tPO tPF tAFFECT tLINEBREAK tTAB tCOMMA tSEMICOL tCOMMENT tPRINT tVOID
 
 %token <nb> tNB tNBEXP
 %token <var> tVAR
@@ -36,9 +37,7 @@ Functions: Function Functions
       ; */
 
 
-Compilateur : tMAIN tPO tPF {printf("Programme main valide\n");} Corps
-            {printf("Programme main valide\n");}
-            ;
+Compilateur : tMAIN tPO tPF {printf("Programme main valide\n");} Corps;            ;
             
 Corps : tACO Declarations Instructions tACF {printf("Corps du programme valide\n");}
 
@@ -83,6 +82,6 @@ int main(void) {
   return yyparse();
 }
 
-yyerror(char *s) {
+void yyerror(char *s) {
   fprintf(stderr, "Erreur: %s\n", s);
 }

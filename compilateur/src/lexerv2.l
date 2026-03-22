@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "y.tab.h"
+#include "yaccer.tab.h"
 %}
 
 TYPE    "int"|"bool"
@@ -37,8 +37,7 @@ V   [A-Za-z][A-Za-z0-9_]*
                         return tNBEXP; 
                         }
 {V} {
-        yylval.var = malloc(yyleng); 
-        strcpy(yylval.var, yytext);
+        yylval.var = strdup(yytext); 
         return tVAR; 
     }
 
