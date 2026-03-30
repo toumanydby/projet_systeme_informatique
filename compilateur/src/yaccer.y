@@ -11,7 +11,7 @@ int yylex();
 %token <nb> tNB tNBEXP
 %token <var> tVAR
 
-%type <var> Expression // nb a la fin 
+%type <var> Expression // nb a la fin du compilateur
 
 %right tAFFECT
 %left tADD tSUB
