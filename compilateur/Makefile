@@ -17,10 +17,10 @@ $(BIN_DIR):
 	mkdir -p $(BIN_DIR)
 
 src/y.tab.c src/y.tab.h: $(GRM)
-	cd src && yacc -d $(notdir $(GRM))
+	cd src && bison -d -y $(notdir $(GRM))
 
-src/lex.yy.c: $(LEX)
-	cd src && lex $(notdir $(LEX))
+src/lex.yy.c: $(LEX) src/y.tab.h
+	cd src && flex -o lex.yy.c $(notdir $(LEX))
 
 $(BIN_DIR)/%.o: src/%.c | $(BIN_DIR)
 	$(CC) -c $(CFLAGS) $(CPPFLAGS) $< -o $@
