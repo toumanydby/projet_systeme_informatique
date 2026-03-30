@@ -11,7 +11,7 @@ int yylex();
 %token <nb> tNB tNBEXP
 %token <var> tVAR
 
-%type <nb> Expression
+%type <var> Expression // nb a la fin 
 
 %right tAFFECT
 %left tADD tSUB
@@ -66,13 +66,13 @@ Instruction : tVAR tAFFECT Expression tSEMICOL {printf("Affectation expression Ã
             | tPRINT tPO Expression tPF tSEMICOL {printf("Affichage d'une expression\n");}
             ;
         
-Expression : Expression tADD Expression { printf("Addition de : %d et %d\n", $1, $3); $$ = $1 + $3; }
-           | Expression tSUB Expression { printf("Soustraction de : %d et %d\n", $1, $3); $$ = $1 - $3; }
-           | Expression tMULT Expression { printf("Multiplication de : %d et %d\n", $1, $3); $$ = $1 * $3; }
-           | Expression tDIV Expression { printf("Division de : %d et %d\n", $1, $3); $$ = $1 / $3; }
-           | tNB { printf("Nombre : %d\n", $1);}
-           | tNBEXP { printf("Nombre exponentiel : %d\n", $1);}
-           | tVAR { printf("Variable : %s\n", $1);}
+Expression : Expression tADD Expression { printf("Addition de : %s et %s\n", $1, $3); }
+           | Expression tSUB Expression { printf("Soustraction de : %s et %s\n", $1, $3); }
+           | Expression tMULT Expression { printf("Multiplication de : %s et %s\n", $1, $3); }
+           | Expression tDIV Expression { printf("Division de : %s et %s\n", $1, $3); }
+           | tNB { $$ = $1; printf("Nombre : %d\n", $1);}
+           | tNBEXP { $$ = $1; printf("Nombre exponentiel : %d\n", $1);}
+           | tVAR { $$ = $1; printf("yacc: Variable : %s\n", $1);}
            ;
 
 %%

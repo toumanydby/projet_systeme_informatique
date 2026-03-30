@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "yaccer.tab.h"
+#include "y.tab.h"
 %}
 
 TYPE    "int"|"bool"
