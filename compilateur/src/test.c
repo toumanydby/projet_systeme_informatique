@@ -1,8 +1,7 @@
 main()
 {
     
-    int toto, mimi=5;
-    int a = 20 , b = 30;
+    int toto, mimi;
     int calcul;
     const int pi=3;
     const int grand_nombre=1e10;

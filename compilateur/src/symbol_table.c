@@ -99,13 +99,6 @@ int get_symbol_address(Symbol_table *table, const char *name) {
     fprintf(stderr, "Erreur: symbole '%s' non trouvé\n", name);
     exit(EXIT_FAILURE);
 }
-int get_offset(Symbol *symbol, int var_count)
-{
-    if (symbol->is_temp)
-        return var_count + symbol->address;
-    else
-        return symbol->address;
-}
 
 void print_table(Symbol_table *table)
 {
@@ -139,33 +132,33 @@ void print_table(Symbol_table *table)
     }
 }
 
-int main()
-{
-    Symbol_table table;
-    init_symbol_table(&table);
+// int main()
+// {
+//     Symbol_table table;
+//     init_symbol_table(&table);
 
-    add_symbol(&table, "a");
-    add_symbol(&table, "b");
+//     add_symbol(&table, "a");
+//     add_symbol(&table, "b");
 
-    int t1 = new_temp_variable(&table);
-    int t2 = new_temp_variable(&table);
-    add_symbol(&table, "c");
+//     int t1 = new_temp_variable(&table);
+//     int t2 = new_temp_variable(&table);
+//     add_symbol(&table, "c");
 
-    print_table(&table);
-    int t3 = new_temp_variable(&table);
-    new_temp_variable(&table);
-    new_temp_variable(&table);
+//     print_table(&table);
+//     int t3 = new_temp_variable(&table);
+//     new_temp_variable(&table);
+//     new_temp_variable(&table);
 
-    print_table(&table);
-    free_temp_variable(&table);
-    free_temp_variable(&table);
-    free_temp_variable(&table);
-    print_table(&table);
-    free_temp_variable(&table);
-    free_temp_variable(&table);
-    print_table(&table);
-    free_symbol_table(&table);
-    print_table(&table);
+//     print_table(&table);
+//     free_temp_variable(&table);
+//     free_temp_variable(&table);
+//     free_temp_variable(&table);
+//     print_table(&table);
+//     free_temp_variable(&table);
+//     free_temp_variable(&table);
+//     print_table(&table);
+//     free_symbol_table(&table);
+//     print_table(&table);
 
-    return 0;
-}
+//     return 0;
+// }

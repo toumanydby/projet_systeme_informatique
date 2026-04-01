@@ -7,6 +7,10 @@
 
 #define BUFFER_SIZE 64
 
+enum OPCODE {
+    ADD=1, MUL=2, SOU=3, DIV=4, COP=5, AFC=6, LOAD=7, STORE=8  
+};
+
 typedef struct
 {
     char name[BUFFER_SIZE]; // nom du symbole dans la table des symboles
@@ -27,7 +31,6 @@ void free_symbol_table(Symbol_table *symbols_table);
 int add_symbol(Symbol_table *symbols_table, const char *name);
 int new_temp_variable(Symbol_table *symbols_table);
 void free_temp_variable(Symbol_table *table);
-int get_offset(Symbol *symbols_table, int var_count);
 int get_symbol_address(Symbol_table *symbols_table, const char *name);
 void print_table(Symbol_table *symbols_table);
 

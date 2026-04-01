@@ -7,7 +7,7 @@ BIN       = compil.exe
 CC        = gcc
 CFLAGS    = -Wall -g
 
-OBJ       = $(addprefix $(BIN_DIR)/, y.tab.o lex.yy.o)
+OBJ       = $(addprefix $(BIN_DIR)/, y.tab.o lex.yy.o symbol_table.o)
 
 .PHONY: all run clean
 
