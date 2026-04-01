@@ -45,18 +45,36 @@ Declarations: Declaration Declarations
             | /* vide */
             ;
 
-Declaration : tINT tVAR tSEMICOL {printf("Declaration sans affectation valide de la variable : %s\n", $2);}
-            | tINT tVAR tAFFECT Expression tSEMICOL {printf("Declaration avec affectation d'un nombre valide de la variable : %s\n", $2);}
-            | tCONST tINT tVAR tAFFECT Expression tSEMICOL {printf("Declaration avec affectation d'une constante valide de nom : %s\n", $3);}
-            | tINT tVAR tCOMMA LineDeclaration {printf("Declaration de plusieurs variables de type int\n");}
-            | tINT tVAR tAFFECT Expression tCOMMA LineDeclaration {printf("Declaration avec affectation de plusieurs variables de type int\n");} 
-            | tCONST tVAR tCOMMA LineDeclaration {printf("Declaration de plusieurs variables de type const\n");}
-            | tCONST tVAR tAFFECT Expression tCOMMA LineDeclaration {printf("Declaration avec affectation de plusieurs variables de type const\n");} 
-            ;
+Declaration : tINT tVAR tSEMICOL {printf("Declaration sans affectation valide de la variable : %s\n", $2); add_symbol(&table, $2);}
 
-LineDeclaration : tVAR tAFFECT Expression tCOMMA LineDeclaration
-                | tVAR tAFFECT Expression tSEMICOL
-                ;
+            | tINT tVAR tAFFECT Expression tSEMICOL { printf("Declaration avec affectation d'un nombre valide de la variable : %s\n", $2); 
+                                                      int add_temp = add_symbol(&table, $2); 
+                                                      fprintf("AFC %d %d\n", add_temp, $4);}
+
+            | tCONST tINT tVAR tAFFECT Expression tSEMICOL {  printf("Declaration avec affectation d'une constante valide de nom : %s\n", $3);
+                                                              int add_temp = add_symbol(&table, $3); 
+                                                              fprintf("AFC %d %d\n", add_temp, $5);}
+
+            | tINT tVAR tCOMMA Declaration {printf("Declaration de plusieurs variables de type int\n"); add_symbol(&table, $2);}
+
+            | tINT tVAR tAFFECT Expression tCOMMA Declaration { printf("Declaration avec affectation de plusieurs variables de type int\n");
+                                                                int add_temp = add_symbol(&table, $2); 
+                                                                fprintf("AFC %d %d\n", add_temp, $4);} 
+
+            | tCONST tVAR tCOMMA Declaration {printf("Declaration de plusieurs variables de type const\n"); add_symbol(&table, $2);}
+
+            | tCONST tVAR tAFFECT Expression tCOMMA Declaration { printf("Declaration avec affectation de plusieurs variables de type const\n");
+                                                                  int add_temp = add_symbol(&table, $2); 
+                                                                  fprintf("AFC %d %d\n", add_temp, $4);} 
+
+            | tVAR tCOMMA Declaration {add_symbol(&table, $1);}
+
+            | tVAR tAFFECT Expression tCOMMA Declaration {int add_temp = add_symbol(&table, $1); 
+                                                          fprintf("AFC %d %d\n", add_temp, $3);}
+
+            | tVAR tAFFECT Expression tSEMICOL {int add_temp = add_symbol(&table, $1); 
+                                                fprintf("AFC %d %d\n", add_temp, $3);}
+            ;
 
 Instructions: Instruction Instructions
             | /* vide */
@@ -66,11 +84,11 @@ Instruction : tVAR tAFFECT Expression tSEMICOL {printf("Affectation expression Ã
             | tPRINT tPO Expression tPF tSEMICOL {printf("Affichage d'une expression\n");}
             ;
         
-Expression : Expression tADD Expression { printf("Addition de : %s et %s\n", $1, $3); }
-           | Expression tSUB Expression { printf("Soustraction de : %s et %s\n", $1, $3); }
-           | Expression tMULT Expression { printf("Multiplication de : %s et %s\n", $1, $3); }
-           | Expression tDIV Expression { printf("Division de : %s et %s\n", $1, $3); }
-           | tNB { $$ = $1; printf("Nombre : %d\n", $1);}
+Expression : Expression tADD Expression { fprintf("ADD %s %s\n", $1, $3); }
+           | Expression tSUB Expression { fprintf("SOU %s %s\n", $1, $3); }
+           | Expression tMULT Expression { fprintf("MUL %s %s\n", $1, $3); }
+           | Expression tDIV Expression { fprintf("DIV %s %s\n", $1, $3); }
+           | tNB {  fprintf("AFC %d %d\n", $1);}
            | tNBEXP { $$ = $1; printf("Nombre exponentiel : %d\n", $1);}
            | tVAR { $$ = $1; printf("yacc: Variable : %s\n", $1);}
            ;
