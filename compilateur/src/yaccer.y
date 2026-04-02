@@ -1,8 +1,11 @@
 %{
 #include <stdlib.h>
 #include <stdio.h>
+#include "symbol_table.h"
 void yyerror(char *s);
 int yylex();
+FILE *output_asm;
+Symbol_table table;
 %}
 
 %union { int nb; char *var; }
@@ -11,7 +14,7 @@ int yylex();
 %token <nb> tNB tNBEXP
 %token <var> tVAR
 
-%type <var> Expression // nb a la fin du compilateur
+%type <nb> Expression // nb a la fin du compilateur
 
 %right tAFFECT
 %left tADD tSUB
@@ -45,58 +48,80 @@ Declarations: Declaration Declarations
             | /* vide */
             ;
 
-Declaration : tINT tVAR tSEMICOL {printf("Declaration sans affectation valide de la variable : %s\n", $2); add_symbol(&table, $2);}
+Declaration : tINT Vars tSEMICOL 
+            | tCONST tINT Consts tSEMICOL ;
 
-            | tINT tVAR tAFFECT Expression tSEMICOL { printf("Declaration avec affectation d'un nombre valide de la variable : %s\n", $2); 
-                                                      int add_temp = add_symbol(&table, $2); 
-                                                      fprintf("AFC %d %d\n", add_temp, $4);}
+Vars : tVAR { add_symbol(&table, $1); }
 
-            | tCONST tINT tVAR tAFFECT Expression tSEMICOL {  printf("Declaration avec affectation d'une constante valide de nom : %s\n", $3);
-                                                              int add_temp = add_symbol(&table, $3); 
-                                                              fprintf("AFC %d %d\n", add_temp, $5);}
+     | tVAR tCOMMA Vars { add_symbol(&table, $1); }
 
-            | tINT tVAR tCOMMA Declaration {printf("Declaration de plusieurs variables de type int\n"); add_symbol(&table, $2);}
+     | tVAR tAFFECT Expression {int addr = add_symbol(&table, $1);
+                                fprintf(output_asm,"COP %d %d\n", addr, $3); 
+                                free_temp_variable(&table);}
 
-            | tINT tVAR tAFFECT Expression tCOMMA Declaration { printf("Declaration avec affectation de plusieurs variables de type int\n");
-                                                                int add_temp = add_symbol(&table, $2); 
-                                                                fprintf("AFC %d %d\n", add_temp, $4);} 
+     | tVAR tAFFECT Expression tCOMMA Vars {int addr = add_symbol(&table, $1);
+                                            fprintf(output_asm,"COP %d %d\n", addr, $3);};
 
-            | tCONST tVAR tCOMMA Declaration {printf("Declaration de plusieurs variables de type const\n"); add_symbol(&table, $2);}
+Consts : tVAR tAFFECT Expression {int addr = add_symbol(&table, $1);
+                                  fprintf(output_asm,"COP %d %d\n", addr, $3);
+                                  free_temp_variable(&table);}
 
-            | tCONST tVAR tAFFECT Expression tCOMMA Declaration { printf("Declaration avec affectation de plusieurs variables de type const\n");
-                                                                  int add_temp = add_symbol(&table, $2); 
-                                                                  fprintf("AFC %d %d\n", add_temp, $4);} 
-
-            | tVAR tCOMMA Declaration {add_symbol(&table, $1);}
-
-            | tVAR tAFFECT Expression tCOMMA Declaration {int add_temp = add_symbol(&table, $1); 
-                                                          fprintf("AFC %d %d\n", add_temp, $3);}
-
-            | tVAR tAFFECT Expression tSEMICOL {int add_temp = add_symbol(&table, $1); 
-                                                fprintf("AFC %d %d\n", add_temp, $3);}
-            ;
+       | tVAR tAFFECT Expression tCOMMA Consts {int addr = add_symbol(&table, $1);
+                                                fprintf(output_asm,"COP %d %d\n", addr, $3);};
 
 Instructions: Instruction Instructions
             | /* vide */
             ;
 
-Instruction : tVAR tAFFECT Expression tSEMICOL {printf("Affectation expression à la variable : %s\n", $1);}
-            | tPRINT tPO Expression tPF tSEMICOL {printf("Affichage d'une expression\n");}
+Instruction : tVAR tAFFECT Expression tSEMICOL {int addr = get_symbol_address(&table, $1);
+                                                fprintf(output_asm,"COP %d %d\n", addr, $3);
+                                                free_temp_variable(&table);}
+
+            | tPRINT tPO Expression tPF tSEMICOL {fprintf(output_asm,"PRI %d\n", $3);
+                                                  free_temp_variable(&table);}
             ;
         
-Expression : Expression tADD Expression { fprintf("ADD %s %s\n", $1, $3); }
-           | Expression tSUB Expression { fprintf("SOU %s %s\n", $1, $3); }
-           | Expression tMULT Expression { fprintf("MUL %s %s\n", $1, $3); }
-           | Expression tDIV Expression { fprintf("DIV %s %s\n", $1, $3); }
-           | tNB {  fprintf("AFC %d %d\n", $1);}
-           | tNBEXP { $$ = $1; printf("Nombre exponentiel : %d\n", $1);}
-           | tVAR { $$ = $1; printf("yacc: Variable : %s\n", $1);}
+Expression : Expression tADD Expression { int res = new_temp_variable(&table);
+                                          fprintf(output_asm,"ADD %d %d %d\n", res, $1, $3); 
+                                          free_temp_variable(&table);
+                                          free_temp_variable(&table);
+                                          $$ = res;}
+
+           | Expression tSUB Expression { int res = new_temp_variable(&table);
+                                          fprintf(output_asm,"SOU %d %d %d\n", res, $1, $3); 
+                                          free_temp_variable(&table);
+                                          free_temp_variable(&table);
+                                          $$ = res;}
+
+           | Expression tMULT Expression { int res = new_temp_variable(&table);
+                                          fprintf(output_asm,"MUL %d %d %d\n", res, $1, $3); 
+                                          free_temp_variable(&table);
+                                          free_temp_variable(&table);
+                                          $$ = res;}
+
+           | Expression tDIV Expression { int res = new_temp_variable(&table);
+                                          fprintf(output_asm,"DIV %d %d %d\n", res, $1, $3); 
+                                          free_temp_variable(&table);
+                                          free_temp_variable(&table);
+                                          $$ = res;}
+
+           | tNB {int res = new_temp_variable(&table);
+                  fprintf(output_asm,"AFC %d %d\n", res, $1); 
+                  $$ = res;}
+
+           | tNBEXP { int res = new_temp_variable(&table);
+                      fprintf(output_asm,"AFC %d %d\n", res, $1); 
+                      $$ = res;}
+
+           | tVAR { $$ = get_symbol_address(&table, $1);}
            ;
 
 %%
 
 int main(void) {
-  printf("Compilateur\n"); 
+  printf("Compilateur\n");
+  init_symbol_table(&table);
+  output_asm = fopen("output.asm", "w"); 
   return yyparse();
 }
 

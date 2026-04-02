@@ -5,3 +5,4 @@ y.tab.h
 yaccer.tab.c
 yaccer.tab.h
 *.o
+*.asm

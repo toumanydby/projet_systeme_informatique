@@ -58,12 +58,13 @@ int new_temp_variable(Symbol_table *symbols_table)
 {
     Symbol *temp = malloc(sizeof(Symbol));
     temp->is_temp = 1;
-    temp->address = symbols_table->temp_count++;
-    sprintf(temp->name, "t%d", temp->address);
+    temp->address = symbols_table->var_count + symbols_table->temp_count;
+    sprintf(temp->name, "t%d", symbols_table->temp_count);
 
     temp->next_symbol = symbols_table->temps;
     symbols_table->temps = temp;
 
+    symbols_table->temp_count++;
     return temp->address;
 }
 
@@ -73,7 +74,7 @@ void free_temp_variable(Symbol_table *table)
         return;
 
     Symbol *temp = table->temps;
-    table->temps = temp->next_symbol;
+    table->temps = (Symbol *)temp->next_symbol;
 
     free(temp);
     table->temp_count--;
