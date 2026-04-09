@@ -4,16 +4,21 @@
 #include "symbol_table.h"
 void yyerror(char *s);
 int yylex();
+
 FILE *output_asm;
 Symbol_table table;
+
 long pos_jmpf;
 long pos_jmpf_else;
-long line_jmpf;
+
+long pos_while_jump;
+int line_while_cond;
+
 int current_line = 0;
 %}
 
 %union { int nb; char *var; }
-%token tMAIN tACO tACF tINT tCONST tEQUAL tSUB tADD tMULT tDIV tPO tPF tAFFECT tLINEBREAK tTAB tCOMMA tSEMICOL tCOMMENT tPRINT tVOID tIF tELSE
+%token tMAIN tACO tACF tINT tCONST tEQUAL tSUB tADD tMULT tDIV tPO tPF tAFFECT tLINEBREAK tTAB tCOMMA tSEMICOL tCOMMENT tPRINT tVOID tIF tELSE tWHILE 
 
 %token <nb> tNB tNBEXP
 %token <var> tVAR
@@ -23,6 +28,7 @@ int current_line = 0;
 %right tAFFECT
 %left tADD tSUB
 %left tMULT tDIV
+%left tEQUAL  
 
 %start Compilateur
 
@@ -91,6 +97,7 @@ Instruction : tVAR tAFFECT Expression tSEMICOL {int addr = get_symbol_address(&t
                                                   free_temp_variable(&table);}
 
             | If
+            | While
             ;
 
 If : tIF tPO Expression tPF { fprintf(output_asm, "JMPF %d ", $3);
@@ -113,11 +120,26 @@ If : tIF tPO Expression tPF { fprintf(output_asm, "JMPF %d ", $3);
                             fseek(output_asm, pos_jmpf_else, SEEK_SET);
                             fprintf(output_asm, "%-4d\n", current_line + 1);
                             fseek(output_asm, fin_else, SEEK_SET); }
+  ;
 
 Else : tELSE Corps
      | /* vide */
      ;
 
+While : tWHILE { line_while_cond = current_line; }
+        tPO Expression tPF {  fprintf(output_asm, "JMPF %d ", $4);
+                              pos_while_jump = ftell(output_asm);
+                              fprintf(output_asm, "    \n");  
+                              current_line++;
+                              free_temp_variable(&table);}
+
+        Corps { fprintf(output_asm, "JMP %d\n", line_while_cond + 1);
+                current_line++;
+                long fin_while = ftell(output_asm);
+                fseek(output_asm, pos_while_jump, SEEK_SET);
+                fprintf(output_asm, "%-4d", current_line + 1);
+                fseek(output_asm, fin_while, SEEK_SET); }
+      ;
         
 Expression : Expression tADD Expression { int res = new_temp_variable(&table);
                                           fprintf(output_asm,"ADD %d %d %d\n", res, $1, $3); 
@@ -153,9 +175,8 @@ Expression : Expression tADD Expression { int res = new_temp_variable(&table);
                 current_line++;
                 free_temp_variable(&table);
                 free_temp_variable(&table);
-                $$ = res; 
-           }
-
+                $$ = res; }
+        
            | tNB {int res = new_temp_variable(&table);
                   fprintf(output_asm,"AFC %d %d\n", res, $1); 
                   current_line++;

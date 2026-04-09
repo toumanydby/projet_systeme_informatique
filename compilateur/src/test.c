@@ -4,7 +4,7 @@ main()
     int toto, mimi;
     int calcul;
     const int pi=3;
-    const int grand_nombre=1e10;
+    const int grand_nombre=1000000;
     int valeur_exp=2E2;
 
 
@@ -22,5 +22,9 @@ main()
         printf(toto);
     } else {
         printf(mimi);
+    }
+
+    while (toto == mimi) {
+        toto = toto * valeur_exp;
     }
 }
