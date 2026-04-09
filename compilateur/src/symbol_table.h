@@ -11,7 +11,7 @@ enum OPCODE {
     ADD=1, MUL=2, SOU=3, DIV=4, COP=5, AFC=6, LOAD=7, STORE=8  
 };
 
-typedef struct Symobl {
+typedef struct Symbol {
     char name[BUFFER_SIZE]; // nom du symbole dans la table des symboles
     int address; // addresse du symbole dans la table
     int is_temp; // 0 = normal, 1 = temporaire 

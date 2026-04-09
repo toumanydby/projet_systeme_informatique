@@ -26,6 +26,8 @@ V   [A-Za-z][A-Za-z0-9_]*
 ","     { return tCOMMA; }
 ";"     { return tSEMICOL; }
 "printf"  { return tPRINT; }
+"if"    {return tIF;}
+"else"  {return tELSE;}
 
 [ \t\n]+  ; 
 [0-9]+  {   

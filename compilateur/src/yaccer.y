@@ -6,10 +6,14 @@ void yyerror(char *s);
 int yylex();
 FILE *output_asm;
 Symbol_table table;
+long pos_jmpf;
+long pos_jmpf_else;
+long line_jmpf;
+int current_line = 0;
 %}
 
 %union { int nb; char *var; }
-%token tMAIN tACO tACF tINT tCONST tEQUAL tSUB tADD tMULT tDIV tPO tPF tAFFECT tLINEBREAK tTAB tCOMMA tSEMICOL tCOMMENT tPRINT tVOID
+%token tMAIN tACO tACF tINT tCONST tEQUAL tSUB tADD tMULT tDIV tPO tPF tAFFECT tLINEBREAK tTAB tCOMMA tSEMICOL tCOMMENT tPRINT tVOID tIF tELSE
 
 %token <nb> tNB tNBEXP
 %token <var> tVAR
@@ -40,9 +44,9 @@ Functions: Function Functions
       ; */
 
 
-Compilateur : tMAIN tPO tPF {printf("Programme main valide\n");} Corps;            ;
+Compilateur : tMAIN tPO tPF Corps;            ;
             
-Corps : tACO Declarations Instructions tACF {printf("Corps du programme valide\n");}
+Corps : tACO Declarations Instructions tACF
 
 Declarations: Declaration Declarations
             | /* vide */
@@ -56,18 +60,22 @@ Vars : tVAR { add_symbol(&table, $1); }
      | tVAR tCOMMA Vars { add_symbol(&table, $1); }
 
      | tVAR tAFFECT Expression {int addr = add_symbol(&table, $1);
-                                fprintf(output_asm,"COP %d %d\n", addr, $3); 
+                                fprintf(output_asm,"COP %d %d\n", addr, $3);
+                                current_line++;
                                 free_temp_variable(&table);}
 
      | tVAR tAFFECT Expression tCOMMA Vars {int addr = add_symbol(&table, $1);
-                                            fprintf(output_asm,"COP %d %d\n", addr, $3);};
+                                            fprintf(output_asm,"COP %d %d\n", addr, $3);
+                                            current_line++;};
 
 Consts : tVAR tAFFECT Expression {int addr = add_symbol(&table, $1);
                                   fprintf(output_asm,"COP %d %d\n", addr, $3);
+                                  current_line++;
                                   free_temp_variable(&table);}
 
        | tVAR tAFFECT Expression tCOMMA Consts {int addr = add_symbol(&table, $1);
-                                                fprintf(output_asm,"COP %d %d\n", addr, $3);};
+                                                fprintf(output_asm,"COP %d %d\n", addr, $3);
+                                                current_line++;};
 
 Instructions: Instruction Instructions
             | /* vide */
@@ -75,42 +83,87 @@ Instructions: Instruction Instructions
 
 Instruction : tVAR tAFFECT Expression tSEMICOL {int addr = get_symbol_address(&table, $1);
                                                 fprintf(output_asm,"COP %d %d\n", addr, $3);
+                                                current_line++;
                                                 free_temp_variable(&table);}
 
             | tPRINT tPO Expression tPF tSEMICOL {fprintf(output_asm,"PRI %d\n", $3);
+                                                  current_line++;
                                                   free_temp_variable(&table);}
+
+            | If
             ;
+
+If : tIF tPO Expression tPF { fprintf(output_asm, "JMPF %d ", $3);
+                              pos_jmpf = ftell(output_asm);
+                              fprintf(output_asm, "    \n");
+                              current_line++;
+                              free_temp_variable(&table);} 
+
+                      Corps { fprintf(output_asm, "JMP ");
+                              pos_jmpf_else = ftell(output_asm);
+                              fprintf(output_asm, "    \n");
+                              current_line++;
+
+                              long fin_if = ftell(output_asm);
+                              fseek(output_asm, pos_jmpf, SEEK_SET);
+                              fprintf(output_asm, "%-4d\n", current_line + 1);
+                              fseek(output_asm, fin_if, SEEK_SET); }
+
+                      Else { long fin_else = ftell(output_asm);
+                            fseek(output_asm, pos_jmpf_else, SEEK_SET);
+                            fprintf(output_asm, "%-4d\n", current_line + 1);
+                            fseek(output_asm, fin_else, SEEK_SET); }
+
+Else : tELSE Corps
+     | /* vide */
+     ;
+
         
 Expression : Expression tADD Expression { int res = new_temp_variable(&table);
                                           fprintf(output_asm,"ADD %d %d %d\n", res, $1, $3); 
+                                          current_line++;
                                           free_temp_variable(&table);
                                           free_temp_variable(&table);
                                           $$ = res;}
 
            | Expression tSUB Expression { int res = new_temp_variable(&table);
                                           fprintf(output_asm,"SOU %d %d %d\n", res, $1, $3); 
+                                          current_line++;
                                           free_temp_variable(&table);
                                           free_temp_variable(&table);
                                           $$ = res;}
 
            | Expression tMULT Expression { int res = new_temp_variable(&table);
                                           fprintf(output_asm,"MUL %d %d %d\n", res, $1, $3); 
+                                          current_line++;
                                           free_temp_variable(&table);
                                           free_temp_variable(&table);
                                           $$ = res;}
 
            | Expression tDIV Expression { int res = new_temp_variable(&table);
                                           fprintf(output_asm,"DIV %d %d %d\n", res, $1, $3); 
+                                          current_line++;
                                           free_temp_variable(&table);
                                           free_temp_variable(&table);
                                           $$ = res;}
 
+          | Expression tEQUAL Expression { 
+                int res = new_temp_variable(&table);
+                fprintf(output_asm, "EQU %d %d %d\n", res, $1, $3); 
+                current_line++;
+                free_temp_variable(&table);
+                free_temp_variable(&table);
+                $$ = res; 
+           }
+
            | tNB {int res = new_temp_variable(&table);
                   fprintf(output_asm,"AFC %d %d\n", res, $1); 
+                  current_line++;
                   $$ = res;}
 
            | tNBEXP { int res = new_temp_variable(&table);
                       fprintf(output_asm,"AFC %d %d\n", res, $1); 
+                      current_line++;
                       $$ = res;}
 
            | tVAR { $$ = get_symbol_address(&table, $1);}
@@ -119,10 +172,11 @@ Expression : Expression tADD Expression { int res = new_temp_variable(&table);
 %%
 
 int main(void) {
-  printf("Compilateur\n");
   init_symbol_table(&table);
-  output_asm = fopen("output.asm", "w"); 
-  return yyparse();
+  output_asm = fopen("output.asm", "w+"); 
+  int res = yyparse();
+  fclose(output_asm); 
+  return res;
 }
 
 void yyerror(char *s) {

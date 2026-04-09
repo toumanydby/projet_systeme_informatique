@@ -18,4 +18,9 @@ main()
     printf(mimi);
     printf(calcul);
     printf(grand_nombre);
+    if (toto == mimi) {
+        printf(toto);
+    } else {
+        printf(mimi);
+    }
 }
