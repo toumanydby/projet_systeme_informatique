@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="test_alu_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="test_alu" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="629.001 ns"></ZoomEndTime>
+      <Cursor1Time time="0.000 ns"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="276"></NameColumnWidth>
+      <ValueColumnWidth column_width="120"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="8" />
+   <wvobject type="array" fp_name="/test_alu/sig_A">
+      <obj_property name="ElementShortName">sig_A[7:0]</obj_property>
+      <obj_property name="ObjectShortName">sig_A[7:0]</obj_property>
+      <obj_property name="Radix">BINARYRADIX</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_alu/sig_B">
+      <obj_property name="ElementShortName">sig_B[7:0]</obj_property>
+      <obj_property name="ObjectShortName">sig_B[7:0]</obj_property>
+      <obj_property name="Radix">BINARYRADIX</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_alu/sig_Ctrl">
+      <obj_property name="ElementShortName">sig_Ctrl[2:0]</obj_property>
+      <obj_property name="ObjectShortName">sig_Ctrl[2:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_alu/sig_N">
+      <obj_property name="ElementShortName">sig_N</obj_property>
+      <obj_property name="ObjectShortName">sig_N</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_alu/sig_O">
+      <obj_property name="ElementShortName">sig_O</obj_property>
+      <obj_property name="ObjectShortName">sig_O</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_alu/sig_Z">
+      <obj_property name="ElementShortName">sig_Z</obj_property>
+      <obj_property name="ObjectShortName">sig_Z</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/test_alu/sig_C">
+      <obj_property name="ElementShortName">sig_C</obj_property>
+      <obj_property name="ObjectShortName">sig_C</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/test_alu/sig_S">
+      <obj_property name="ElementShortName">sig_S[7:0]</obj_property>
+      <obj_property name="ObjectShortName">sig_S[7:0]</obj_property>
+      <obj_property name="Radix">BINARYRADIX</obj_property>
+   </wvobject>
+</wave_config>

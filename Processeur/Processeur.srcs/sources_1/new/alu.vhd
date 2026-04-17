@@ -21,8 +21,7 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.std_logic_arith.ALL;
-
+use IEEE.NUMERIC_STD.ALL;    
 
 
 -- Uncomment the following library declaration if using
@@ -46,33 +45,33 @@ entity alu is
 end alu;
 
  architecture Behavioral of alu is
-    signal tmp_a : std_logic_vector (15 downto 0) := (others => '0');
-    signal tmp_b : std_logic_vector (15 downto 0) := (others => '0');
-    signal tmp_res : std_logic_vector (15 downto 0) := (others => '0');
-
+    signal tmp_a, tmp_b, tmp_res : std_logic_vector (15 downto 0) := (others => '0');
 
 begin
+
     tmp_a( 7 downto 0 ) <= A;
     tmp_b( 7 downto 0 ) <= B;
+    tmp_a(15 downto 8) <= (others => '0');
+    tmp_b(15 downto 8) <= (others => '0');
     
     
     with Ctrl_Alu select
         tmp_res <=  std_logic_vector((unsigned(tmp_a) + (unsigned(tmp_b)))) when "001",
                     std_logic_vector((unsigned(tmp_a)) - (unsigned(tmp_b))) when "011", 
-                    std_logic_vector((unsigned(A)) * (unsigned(B)) when "010",
-                    A or B when "100",
-                    A and B when "101",
-                    A xor B when "110",
-                    not A when "111",
-                    (others <= '0') when others;
+                    std_logic_vector(unsigned(A) * unsigned(B)) when "010",
+                    (x"00" & (A or B)) when "100",
+                    (x"00" & (A and B)) when "101",
+                    (x"00" & (A xor B)) when "110",
+                    (x"00" & (not A)) when "111",
+                    (others => '0') when others;
     
     S <= tmp_res(7 downto 0);
     
     N <= '1' when tmp_res(7) = '1' 
         else '0';
     
-    O <= '0' when (tmp_res(15 downto 8) = "00000000"  and Ctrl_Alu = "010") 
-        else '1';
+    O <= '1' when ((tmp_res(15 downto 8) /= "00000000"  and Ctrl_Alu = "010")) or ((tmp_res(8) = '1') and Ctrl_Alu = "001")
+        else '0';
 
     Z <= '1' when tmp_res(7 downto 0) = "00000000" 
         else '0';
