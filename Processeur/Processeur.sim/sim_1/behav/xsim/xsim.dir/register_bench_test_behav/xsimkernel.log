@@ -1,0 +1,4 @@
+Running: xsim.dir/register_bench_test_behav/xsimk -simmode gui -wdb register_bench_test_behav.wdb -simrunnum 0 -socket 33859
+Design successfully loaded
+Design Loading Memory Usage: 180276 KB (Peak: 180328 KB)
+Design Loading CPU Usage: 1640 ms

@@ -1,7 +1,7 @@
 Vivado Simulator v2024.2.0
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
 Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
-Running: /usr/local/Xilinx/Vivado/2024.2/bin/unwrapped/lnx64.o/xelab --incr --debug typical --relax --mt 8 -L xil_defaultlib -L secureip --snapshot data_memory_test_behav xil_defaultlib.data_memory_test -log elaborate.log 
+Running: /usr/local/Xilinx/Vivado/2024.2/bin/unwrapped/lnx64.o/xelab --incr --debug typical --relax --mt 8 -L xil_defaultlib -L secureip --snapshot register_bench_test_behav xil_defaultlib.register_bench_test -log elaborate.log 
 Using 8 slave threads.
 Starting static elaboration
 Completed static elaboration
@@ -11,7 +11,7 @@ Time Resolution for simulation is 1ps
 Compiling package std.standard
 Compiling package std.textio
 Compiling package ieee.std_logic_1164
-Compiling package ieee.numeric_std
-Compiling architecture behavioral of entity xil_defaultlib.data_memory [data_memory_default]
-Compiling architecture behavioral of entity xil_defaultlib.data_memory_test
-Built simulation snapshot data_memory_test_behav
+Compiling package ieee.std_logic_arith
+Compiling architecture behavioral of entity xil_defaultlib.register_bench [register_bench_default]
+Compiling architecture behavioral of entity xil_defaultlib.register_bench_test
+Built simulation snapshot register_bench_test_behav

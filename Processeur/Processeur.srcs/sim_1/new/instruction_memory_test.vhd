@@ -65,7 +65,7 @@ begin
     wait for clk_period / 2;     
 end process;
 
-stim_process : process
+simu_process : process
 begin    
 
     ADDR <= "00000011";

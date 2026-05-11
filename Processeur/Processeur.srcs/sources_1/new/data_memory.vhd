@@ -48,8 +48,6 @@ architecture Behavioral of data_memory is
     
 begin    
 
-    -- lecture
-    OUTPUT <= cells(TO_INTEGER(unsigned(ADDR))) when RW = '1' and RST = '1' else "00000000";
     
     process 
         begin
@@ -60,6 +58,8 @@ begin
                 elsif RW = '0' then -- ecriture
                     cells(to_integer(unsigned(ADDR))) <= INPUT;
                     OUTPUT <= "00000000";
+                elsif RW = '1' and RST = '1' then -- lecture
+                    OUTPUT <= cells(TO_INTEGER(unsigned(ADDR)));
                 end if;
         end process;
         
