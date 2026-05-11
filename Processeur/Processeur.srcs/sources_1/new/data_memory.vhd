@@ -44,30 +44,23 @@ end data_memory;
 architecture Behavioral of data_memory is
 
     type memory_cell is array (0 to 255) of std_logic_vector (7 downto 0);
-    signal cells : memory_cell := (
-        0  => "00000001",
-        1  => "00000010",
-        2  => "00000100",
-        3  => "00001000",
-        4  => "00010000",
-        others => (others => '0')
-    );   
-    signal out_reg : std_logic_vector(7 downto 0) := (others => '0');
+    signal cells : memory_cell := (others => (others => '0'));   
     
 begin    
 
+    -- lecture
+    OUTPUT <= cells(TO_INTEGER(unsigned(ADDR))) when RW = '1' and RST = '1' else "00000000";
+    
     process 
         begin
             wait until CLK'event and CLK = '1';
-                if RST = '1' then 
+                if RST = '0' then 
                     cells <= (others => (others => '0'));
-                    out_reg <= (others => '0');
+                    OUTPUT <= "00000000";
                 elsif RW = '0' then -- ecriture
                     cells(to_integer(unsigned(ADDR))) <= INPUT;
-                else -- ecriture
-                    out_reg <= cells(to_integer(unsigned(ADDR)));
+                    OUTPUT <= "00000000";
                 end if;
         end process;
         
-        OUTPUT <= out_reg;
 end Behavioral;

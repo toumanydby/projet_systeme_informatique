@@ -37,26 +37,20 @@ end data_memory_test;
 
 architecture Behavioral of data_memory_test is
 
-COMPONENT data_memory
-Port ( ADDR : in STD_LOGIC_VECTOR (7 downto 0);
-           INPUT : in STD_LOGIC_VECTOR (7 downto 0);
-           RW : in STD_LOGIC;
-           RST : in STD_LOGIC;
-           CLK : in STD_LOGIC;
-           OUTPUT : out STD_LOGIC_VECTOR (7 downto 0)
-);
-END COMPONENT;
-
--- Inputs
-signal ADDR : std_logic_vector (7 downto 0);
-signal INPUT: std_logic_vector (7 downto 0);
-signal RW : STD_LOGIC;
-signal RST: STD_LOGIC;
-signal CLK: STD_LOGIC;
-
--- Outputs
-signal OUTPUT : std_logic_vector (7 downto 0);
-
+    COMPONENT data_memory
+    Port ( ADDR : in STD_LOGIC_VECTOR (7 downto 0);
+               INPUT : in STD_LOGIC_VECTOR (7 downto 0);
+               RW : in STD_LOGIC;
+               RST : in STD_LOGIC;
+               CLK : in STD_LOGIC;
+               OUTPUT : out STD_LOGIC_VECTOR (7 downto 0)
+    );
+    END COMPONENT;
+    
+    -- Inputs
+    signal ADDR, INPUT, OUTPUT : std_logic_vector (7 downto 0) := "00000000";
+    signal RW, RST, CLK : STD_LOGIC := '0';
+    constant clk_period: time := 10ns;
 
 begin
 
@@ -71,30 +65,26 @@ data_memory_uut : data_memory PORT MAP(
 
 Clock_process : process
 begin
-    while now < 200ns loop 
-        CLK <= '0';
-        wait for 5ns;
-        CLK <= '1';
-        wait for 5ns;
-    end loop;
-    wait;
-    
+    CLK <= not(CLK);
+    wait for clk_period / 2;     
 end process;
 
 stim_process : process
 begin    
 
     RST <= '1';
-    wait for 10ns;
-    RST <= '0';
-    wait for 10ns;
-
-    --lecture 
+    RW <= '0';
+    INPUT <= "00111001";
+    ADDR <= "00000100";
+    wait for clk_period;
     RW <= '1';
-    ADDR <= "00000011"; -- 3 
-    
-    wait for 10ns;
-    
+    wait for clk_period;
+
+
+    RST <= '0';
+    wait for clk_period;
+    RW <= '1';
+    RST <= '1';
     wait;
 
 end process;

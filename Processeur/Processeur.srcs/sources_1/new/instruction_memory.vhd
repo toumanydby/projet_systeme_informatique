@@ -42,12 +42,12 @@ end instruction_memory;
 architecture Behavioral of instruction_memory is
 
     type memory_cell is array (0 to 255) of std_logic_vector (31 downto 0);
-    signal cells : memory_cell := (others => (others => '0'));
+    signal cells : memory_cell := (x"20010C00" ,x"20020800",x"A0030100",x"B1040101", others => x"00000000");   
 
 begin
     process 
         begin
-            wait until CLK'event and CLK = '1';
+            wait until CLK'event and CLK = '1'; 
                 OUTPUT <= cells(to_integer(unsigned(ADDR)));       
     end process;
 end Behavioral;

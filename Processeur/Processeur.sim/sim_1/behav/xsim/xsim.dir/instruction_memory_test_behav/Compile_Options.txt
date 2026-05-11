@@ -1,0 +1,1 @@
+--incr --debug "typical" --relax --mt "8" -L "xil_defaultlib" -L "secureip" --snapshot "instruction_memory_test_behav" "xil_defaultlib.instruction_memory_test" -log "elaborate.log" 
