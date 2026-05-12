@@ -15,6 +15,8 @@ typedef struct Symbol {
     char name[BUFFER_SIZE]; // nom du symbole dans la table des symboles
     int address; // addresse du symbole dans la table
     int is_temp; // 0 = normal, 1 = temporaire 
+    int depth;
+    int is_pointer;
     struct Symbol *next_symbol;
 } Symbol;
 
@@ -27,10 +29,13 @@ typedef struct {
 
 void init_symbol_table(Symbol_table *symbols_table);
 void free_symbol_table(Symbol_table *symbols_table);
-int add_symbol(Symbol_table *symbols_table, const char *name);
+int add_symbol(Symbol_table *symbols_table, const char *name, int depth);
 int new_temp_variable(Symbol_table *symbols_table);
 void free_temp_variable(Symbol_table *table);
 int get_symbol_address(Symbol_table *symbols_table, const char *name);
 void print_table(Symbol_table *symbols_table);
+void remove_depth(Symbol_table *symbols_table, int depth);
+int add_pointer(Symbol_table *symbols_table, const char *name, int depth);
+int is_pointer_symbol(Symbol_table *table, const char *name);
 
 #endif

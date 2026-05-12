@@ -29,6 +29,7 @@ V   [A-Za-z][A-Za-z0-9_]*
 "if"    {return tIF;}
 "else"  {return tELSE;}
 "while" {return tWHILE;}
+"&"     {return tAND;}
 
 [ \t\n]+  ; 
 [0-9]+  {   
