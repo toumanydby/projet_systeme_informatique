@@ -1,0 +1,172 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+-- 
+-- Create Date: 05/12/2026 01:10:24 PM
+-- Design Name: 
+-- Module Name: data_path - Behavioral
+-- Project Name: 
+-- Target Devices: 
+-- Tool Versions: 
+-- Description: 
+-- 
+-- Dependencies: 
+-- 
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+-- 
+----------------------------------------------------------------------------------
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;    
+
+-- Uncomment the following library declaration if using
+-- arithmetic functions with Signed or Unsigned values
+--use IEEE.NUMERIC_STD.ALL;
+
+-- Uncomment the following library declaration if instantiating
+-- any Xilinx leaf cells in this code.
+--library UNISIM;
+--use UNISIM.VComponents.all;
+
+entity data_path is
+    Port ( RST : in std_logic;
+           CLK : in std_logic;
+           QA : out std_logic_vector(7 downto 0);
+           QB : out std_logic_vector(7 downto 0)
+);
+end data_path;
+
+architecture Behavioral of data_path is
+    -- Instruction AFC
+    signal addr : std_logic_vector(7 downto 0) := x"00";
+    signal output: std_logic_vector (31 downto 0); 
+    signal a, b : std_logic_vector(7 downto 0) := x"00";
+    signal a_li_di , op_li_di , b_li_di , c_li_di : std_logic_vector(7 downto 0); --signaux etage LI/DI
+    signal a_di_ex , op_di_ex , b_di_ex , c_di_ex : std_logic_vector(7 downto 0); --signaux etage DI/EX
+    signal a_ex_mem , op_ex_mem , b_ex_mem : std_logic_vector(7 downto 0); --signaux etage EX/Mem
+    signal a_mem_re , op_mem_re , b_mem_re : std_logic_vector(7 downto 0); --signaux etage Mem/RE
+    signal lc_mem_re : std_logic;
+    
+    signal QA_aux, S_aux, A_aux, B_aux, OUT_aux : std_logic_vector(7 downto 0);
+    signal mux_bench_di, mux_alu_ex, mux_mem_data, mux_data_re: std_logic_vector(7 downto 0);
+    
+    component instruction_memory
+        PORT (
+         ADDR : in STD_LOGIC_VECTOR (7 downto 0);
+         CLK : in STD_LOGIC;
+         OUTPUT: out STD_LOGIC_VECTOR (31 downto 0)
+        );
+    end component;
+    
+    component alu
+        port(
+         A : IN STD_LOGIC_VECTOR (7 downto 0);
+         B : IN STD_LOGIC_VECTOR (7 downto 0);
+         Ctrl_Alu : IN STD_LOGIC_VECTOR (2 downto 0);
+         N : OUT STD_LOGIC;
+         O : OUT STD_LOGIC;
+         Z : OUT STD_LOGIC;
+         C : OUT STD_LOGIC;
+         S : OUT STD_LOGIC_VECTOR (7 downto 0)
+    );
+    end component;
+    
+    component register_bench is
+        Port ( 
+           A : in STD_LOGIC_VECTOR (3 downto 0);
+           B : in STD_LOGIC_VECTOR (3 downto 0);
+           W : in STD_LOGIC_VECTOR (3 downto 0);
+           w_in : in STD_LOGIC;
+           DATA : in STD_LOGIC_VECTOR (7 downto 0);
+           RST : in STD_LOGIC;
+           CLK : in STD_LOGIC;
+           QA : out STD_LOGIC_VECTOR (7 downto 0);
+           QB : out STD_LOGIC_VECTOR (7 downto 0)
+        );
+     end component;   
+     
+    component data_memory
+        Port ( 
+            ADDR : in STD_LOGIC_VECTOR (7 downto 0);
+            INPUT : in STD_LOGIC_VECTOR (7 downto 0);
+            RW : in STD_LOGIC;
+            RST : in STD_LOGIC;
+            CLK : in STD_LOGIC;
+            OUTPUT : out STD_LOGIC_VECTOR (7 downto 0)
+    );
+    end component; 
+    
+begin
+    
+    process_counter: process 
+    begin 
+        wait until CLK'event and CLK = '1';
+            addr <= std_logic_vector(unsigned(addr) + 1);
+    end process;
+    
+    process(CLK, RST)
+    begin
+    if RST='1' then
+        op_li_di    <= (others=>'0');
+        a_li_di     <= (others=>'0');
+        b_li_di     <= (others=>'0');
+        c_li_di     <= (others=>'0');
+        op_di_ex    <= (others=>'0');
+        a_di_ex     <= (others=>'0');
+        b_di_ex     <= (others=>'0');
+        c_di_ex     <= (others=>'0');
+        op_ex_mem   <= (others=>'0');
+        a_ex_mem    <= (others=>'0');
+        b_ex_mem    <= (others=>'0');
+        op_mem_re   <= (others=>'0');
+        a_mem_re    <= (others=>'0');
+        b_mem_re    <= (others=>'0');
+
+    elsif rising_edge(CLK) then
+
+        -- LI/DI
+        op_li_di <= output(31 downto 24);
+        a_li_di  <= output(23 downto 16);
+        b_li_di  <= output(15 downto 8);
+        c_li_di  <= output(7 downto 0);
+        
+        -- DI/EX
+        op_di_ex <= op_li_di;
+        a_di_ex  <= a_li_di;
+        b_di_ex  <= mux_bench_di;
+        c_di_ex  <= c_li_di;
+
+
+        -- EX/MEM
+        op_ex_mem <= op_di_ex;
+        a_ex_mem <= a_di_ex;
+        b_ex_mem <= mux_alu_ex;
+
+        -- MEM/RE
+        b_mem_re <= b_ex_mem;
+
+    end if;
+end process;
+    
+    memory_instruc : instruction_memory port map ( ADDR => addr, CLK => CLK , OUTPUT => output);
+
+    bench_register : register_bench port map (A => a(3 downto 0), B => b(3 downto 0), W=> a_mem_re(3 downto 0), w_in => lc_mem_re, DATA => b_mem_re, RST => RST, CLK => CLK, QA => QA_aux, QB => QB);
+    
+    QA <= QA_aux;
+    
+    -- mux entre Banc de registres et DI/EX
+    mux_bench_di <= b_li_di when op_li_di = x"06" else QA_aux;
+    
+    -- mux entre Alu et EX/Mem
+    mux_alu_ex <= S_aux when (op_di_ex = x"01") or (op_di_ex = x"02") or (op_di_ex = x"03") or (op_di_ex = x"04") else b_di_ex;     
+    lc_mem_re <= '1' when op_mem_re /= x"07" else '0';
+    
+    
+    
+
+
+end Behavioral;

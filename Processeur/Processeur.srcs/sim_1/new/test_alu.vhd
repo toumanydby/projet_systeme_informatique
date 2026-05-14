@@ -36,7 +36,7 @@ end test_alu;
 
 architecture Behavioral of test_alu is
 
-COMPONENT alu
+component alu
 PORT(
      A : IN STD_LOGIC_VECTOR (7 downto 0);
      B : IN STD_LOGIC_VECTOR (7 downto 0);
@@ -47,7 +47,7 @@ PORT(
      C : OUT STD_LOGIC;
      S : OUT STD_LOGIC_VECTOR (7 downto 0)
 );
-END COMPONENT;
+END component;
 
 -- Inputs
 
