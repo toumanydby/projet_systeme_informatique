@@ -42,12 +42,16 @@ end instruction_memory;
 architecture Behavioral of instruction_memory is
 
     type memory_cell is array (0 to 255) of std_logic_vector (31 downto 0);
-    signal cells : memory_cell := (x"06010A00",x"06022A00",x"05050100", others => x"00000000");   
+    signal cells : memory_cell := (x"06010A00",x"06022A00",x"05050100", x"01030201",x"02020105", x"08010300", x"07040100", others => x"00000000");   
     
-    -- AFC R0 0 ----> ADDR 0
-    -- AFC R1 10 ----> ADDR 1
-    -- AFC R2 42 ----> ADDR 2
-    -- AFC R7 255 ----> ADDR 3
+    -- AFC R1 10 ----> ADDR 0       R1 = 10
+    -- AFC R2 42 ----> ADDR 1       R1 = 10, R2 = 42
+    -- COP R5 R1 ----> ADDR 2       R1 = 10, R2 = 42, R5 = 10 
+    -- ADD R3 R2 R1 -> ADDR 3       R1 = 10, R2 = 42, R3 = 52, R5 = 10
+    -- MUL R2 R1 R5 -> ADDR 4       R1 = 10, R2 = 100, R3 = 52, R5 = 10
+    -- STORE @1 R3 --> ADDR 5       R1 = 10, R2 = 100, R3 = 52, R5 = 10
+    -- LOAD R4 @1 ---> ADDR 6       R1 = 10, R2 = 100, R3 = 52, R4 = 52, R5 = 10
+
 begin
     process 
         begin

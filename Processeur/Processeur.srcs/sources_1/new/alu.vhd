@@ -59,6 +59,7 @@ begin
         tmp_res <=  std_logic_vector((unsigned(tmp_a) + (unsigned(tmp_b)))) when "001",
                     std_logic_vector((unsigned(tmp_a)) - (unsigned(tmp_b))) when "011", 
                     std_logic_vector(unsigned(A) * unsigned(B)) when "010",
+                    std_logic_vector(unsigned(A) / unsigned(B)) when "000",
                     (x"00" & (A or B)) when "100",
                     (x"00" & (A and B)) when "101",
                     (x"00" & (A xor B)) when "110",

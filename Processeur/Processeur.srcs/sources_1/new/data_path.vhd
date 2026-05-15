@@ -51,7 +51,14 @@ architecture Behavioral of data_path is
     signal a_mem_re , op_mem_re , b_mem_re : std_logic_vector(7 downto 0); --signaux etage Mem/RE
     signal lc_mem_re : std_logic;
     
-    signal QA_aux, S_aux, A_aux, B_aux, OUT_aux : std_logic_vector(7 downto 0);
+    --Signaux sorties des composants 
+    signal QA_out, QB_out : std_logic_vector(7 downto 0); --register bench
+    signal S_out : std_logic_vector(7 downto 0);
+    signal Ctrl_Alu_aux : std_logic_vector(2 downto 0);
+    signal Data_out : std_logic_vector(7 downto 0);
+    signal RW_aux : std_logic;
+    
+    --Signaux sorties MUX
     signal mux_bench_di, mux_alu_ex, mux_mem_data, mux_data_re: std_logic_vector(7 downto 0);
     
     component instruction_memory
@@ -100,31 +107,42 @@ architecture Behavioral of data_path is
     );
     end component; 
     
+    
 begin
     
-    process_counter: process 
+    process_counter: process(CLK, RST)
     begin 
-        wait until CLK'event and CLK = '1';
+        if RST = '0' then
+            addr <= (others => '0');
+        elsif rising_edge(CLK) then
             addr <= std_logic_vector(unsigned(addr) + 1);
+        end if;
     end process;
+    
+    --Config signal auxiliaire ALU
+    Ctrl_Alu_aux <= "001" when op_di_ex = x"01" else -- ADD
+                "011" when op_di_ex = x"03" else -- SOU
+                "010" when op_di_ex = x"02" else -- MUL
+                "000" when op_di_ex = x"04" else -- DIV
+                "111";
     
     process(CLK, RST)
     begin
-    if RST='1' then
-        op_li_di    <= (others=>'0');
-        a_li_di     <= (others=>'0');
-        b_li_di     <= (others=>'0');
-        c_li_di     <= (others=>'0');
-        op_di_ex    <= (others=>'0');
-        a_di_ex     <= (others=>'0');
-        b_di_ex     <= (others=>'0');
-        c_di_ex     <= (others=>'0');
-        op_ex_mem   <= (others=>'0');
-        a_ex_mem    <= (others=>'0');
-        b_ex_mem    <= (others=>'0');
-        op_mem_re   <= (others=>'0');
-        a_mem_re    <= (others=>'0');
-        b_mem_re    <= (others=>'0');
+    if RST='0' then
+        op_li_di    <= (others => '0');
+        a_li_di     <= (others => '0');
+        b_li_di     <= (others => '0');
+        c_li_di     <= (others => '0');
+        op_di_ex    <= (others => '0');
+        a_di_ex     <= (others => '0');
+        b_di_ex     <= (others => '0');
+        c_di_ex     <= (others => '0');
+        op_ex_mem   <= (others => '0');
+        a_ex_mem    <= (others => '0');
+        b_ex_mem    <= (others => '0');
+        op_mem_re   <= (others => '0');
+        a_mem_re    <= (others => '0');
+        b_mem_re    <= (others => '0');
 
     elsif rising_edge(CLK) then
 
@@ -138,7 +156,7 @@ begin
         op_di_ex <= op_li_di;
         a_di_ex  <= a_li_di;
         b_di_ex  <= mux_bench_di;
-        c_di_ex  <= c_li_di;
+        c_di_ex  <= QB_out;
 
 
         -- EX/MEM
@@ -147,26 +165,68 @@ begin
         b_ex_mem <= mux_alu_ex;
 
         -- MEM/RE
-        b_mem_re <= b_ex_mem;
+        op_mem_re <= op_ex_mem;
+        a_mem_re <= a_ex_mem;
+        b_mem_re <= mux_data_re;
 
     end if;
 end process;
     
-    memory_instruc : instruction_memory port map ( ADDR => addr, CLK => CLK , OUTPUT => output);
+    --port map de mémoire d'instructions
+    memory_instruc : instruction_memory port map ( 
+        ADDR => addr, 
+        CLK => CLK , 
+        OUTPUT => output);
 
-    bench_register : register_bench port map (A => a(3 downto 0), B => b(3 downto 0), W=> a_mem_re(3 downto 0), w_in => lc_mem_re, DATA => b_mem_re, RST => RST, CLK => CLK, QA => QA_aux, QB => QB);
+    --port map banc de registres
+    bench_register : register_bench port map (
+        A => a_li_di(3 downto 0), 
+        B => b_li_di(3 downto 0), 
+        W => a_mem_re(3 downto 0), 
+        w_in => lc_mem_re, 
+        DATA => b_mem_re, 
+        RST => RST, 
+        CLK => CLK, 
+        QA => QA_out, 
+        QB => QB_out);
     
-    QA <= QA_aux;
+    --port map alu
+    U_ALU : alu port map (
+        A        => b_di_ex,    
+        B        => c_di_ex,    
+        Ctrl_Alu => Ctrl_Alu_aux,
+        S        => S_out,
+        N => open, O => open, Z => open, C => open); --open sert à ignorer les signaux de sorties
+        
+    --port map mémoire de données
+    memory_data : data_memory port map (
+        ADDR   => mux_mem_data,    
+        INPUT  => b_ex_mem,    
+        RW     => RW_aux,     
+        RST    => RST,
+        CLK    => CLK,
+        OUTPUT => Data_out);
     
     -- mux entre Banc de registres et DI/EX
-    mux_bench_di <= b_li_di when op_li_di = x"06" else QA_aux;
+    mux_bench_di <= b_li_di when op_li_di = x"06" else QA_out;
     
     -- mux entre Alu et EX/Mem
-    mux_alu_ex <= S_aux when (op_di_ex = x"01") or (op_di_ex = x"02") or (op_di_ex = x"03") or (op_di_ex = x"04") else b_di_ex;     
-    lc_mem_re <= '1' when op_mem_re /= x"07" else '0';
+    mux_alu_ex <= S_out when (op_di_ex >= x"01" and op_di_ex <= x"04") else b_di_ex;    
     
+    --mux entre mémoire de données et Mem/RE
+    mux_data_re <= Data_out when op_ex_mem = x"07" else b_ex_mem;
     
+    --mux entre EX/Mem et mémoire de données 
+    mux_mem_data <= a_ex_mem when op_ex_mem = x"08" else b_ex_mem;
     
-
-
+    --LC qui controle l'entrée RW de la mémoire de données 
+    RW_aux <= '0' when op_ex_mem = x"08" else '1';
+    
+    --LC qui controle la lecture/écriture du banc de registres
+    lc_mem_re <= '1' when (op_mem_re >= x"01" and op_mem_re <= x"07") else '0';    
+    
+    -- Assignation des sorties de l'entité
+    QA <= QA_out;
+    QB <= QB_out;
+    
 end Behavioral;

@@ -21,7 +21,7 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.std_logic_arith.ALL;
+use IEEE.NUMERIC_STD.ALL;
 
 -- Uncomment the following library declaration if using
 -- arithmetic functions with Signed or Unsigned values
@@ -53,10 +53,10 @@ architecture Behavioral of register_bench is
 begin
     
     QA <= DATA when (W = A and w_in = '1')
-        else registers(conv_integer(unsigned(A)));
+        else registers(to_integer(unsigned(A)));
         
     QB <= DATA when (W = B and w_in = '1')
-        else registers(conv_integer(unsigned(A)));
+        else registers(to_integer(unsigned(B)));
     
     process 
         begin
@@ -64,7 +64,7 @@ begin
                 if RST = '0' then 
                     registers <= (others => (others => '0'));
                 elsif w_in = '1' then 
-                    registers(conv_integer(unsigned(W))) <= DATA;
+                    registers(to_integer(unsigned(W))) <= DATA;
                 end if;
         end process;
 end Behavioral;
