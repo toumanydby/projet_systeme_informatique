@@ -17,6 +17,7 @@ typedef struct Symbol {
     int is_temp; // 0 = normal, 1 = temporaire 
     int depth;
     int is_pointer;
+    int target_address;
     struct Symbol *next_symbol;
 } Symbol;
 

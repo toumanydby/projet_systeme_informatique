@@ -85,6 +85,9 @@ Instructions: Instruction Instructions
             ;
 
 Instruction : tVAR tAFFECT Expression tSEMICOL { int addr = get_symbol_address(&table, $1);
+                                                 if (is_pointer_symbol(&table, $1)) {
+                                                     set_pointer_target(&table, $1, $3); 
+                                                 }
                                                  fprintf(output_asm,"COP %d %d\n", addr, $3);
                                                  current_line++;
                                                  free_temp_variable(&table);}
@@ -93,7 +96,7 @@ Instruction : tVAR tAFFECT Expression tSEMICOL { int addr = get_symbol_address(&
                                                            fprintf(stderr, "Erreur: '%s' n'est pas un pointeur\n", $2);
                                                            exit(1);
                                                         }
-                                                        int ptr_addr = get_symbol_address(&table, $2);
+                                                        int ptr_addr = get_pointer_target_by_address(&table, get_symbol_address(&table, $2));
                                                         fprintf(output_asm,"STORE @%d %d\n", ptr_addr, $4);
                                                         current_line++;
                                                         free_temp_variable(&table);}
@@ -185,10 +188,17 @@ Expression : Expression tADD Expression { int res = new_temp_variable(&table);
            | tAND tVAR %prec UREF {$$ = get_symbol_address(&table, $2);}
 
            | tMULT Expression %prec UDEREF { int res = new_temp_variable(&table);
-                                            fprintf(output_asm, "LOAD %d @%d", res, $2);
-                                            current_line++;
-                                            free_temp_variable(&table);
-                                            $$ = res;}
+                                             int target_addr = -1;
+                                             if (is_pointer_by_address(&table, $2)) {
+                                                 target_addr = get_pointer_target_by_address(&table, $2);
+                                             }
+                                             if (target_addr != -1) {
+                                                 fprintf(output_asm, "LOAD %d @%d\n", res, target_addr);
+                                             } else {
+                                                 fprintf(output_asm, "LOAD %d @%d\n", res, $2);
+                                             }
+                                             current_line++;
+                                             $$ = res;;}
         
            | tNB { int res = new_temp_variable(&table);
                    fprintf(output_asm,"AFC %d %d\n", res, $1); 

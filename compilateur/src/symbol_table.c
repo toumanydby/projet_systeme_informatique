@@ -167,6 +167,39 @@ int is_pointer_symbol(Symbol_table *table, const char *name)
     exit(1);
 }
 
+void set_pointer_target(Symbol_table *table, const char *name, int target_addr) {
+    Symbol *current = table->vars;
+    while (current) {
+        if (strcmp(current->name, name) == 0) {
+            current->target_address = target_addr;
+            return;
+        }
+        current = current->next_symbol;
+    }
+}
+
+int get_pointer_target_by_address(Symbol_table *table, int addr) {
+    Symbol *current = table->vars;
+    while (current) {
+        if (current->address == addr && current->is_pointer) {
+            return current->target_address;
+        }
+        current = current->next_symbol;
+    }
+    return -1;
+}
+
+int is_pointer_by_address(Symbol_table *table, int addr) {
+    Symbol *current = table->vars;
+    while (current) {
+        if (current->address == addr) {
+            return current->is_pointer;
+        }
+        current = current->next_symbol;
+    }
+    return 0;
+}
+
 
 
 // int main()
