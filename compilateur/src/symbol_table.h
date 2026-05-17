@@ -38,5 +38,8 @@ void print_table(Symbol_table *symbols_table);
 void remove_depth(Symbol_table *symbols_table, int depth);
 int add_pointer(Symbol_table *symbols_table, const char *name, int depth);
 int is_pointer_symbol(Symbol_table *table, const char *name);
+int is_pointer_by_address(Symbol_table *table, int addr);
+int get_pointer_target_by_address(Symbol_table *table, int addr);
+void set_pointer_target(Symbol_table *table, const char *name, int target_addr);
 
 #endif
