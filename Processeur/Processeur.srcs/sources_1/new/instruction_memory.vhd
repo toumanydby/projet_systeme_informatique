@@ -42,20 +42,18 @@ end instruction_memory;
 architecture Behavioral of instruction_memory is
 
     type memory_cell is array (0 to 255) of std_logic_vector (31 downto 0);
-    signal cells : memory_cell := (x"06010A00",x"06022A00",x"05050100", x"01030201",x"02020105", x"08010300", x"07040100", others => x"00000000");   
+    signal cells : memory_cell := (x"06010A00",x"06022A00",x"05000100", x"01030101",x"02040101", x"08010200", x"07040100", others => x"00000000");   
     
     -- AFC R1 10 ----> ADDR 0       R1 = 10
     -- AFC R2 42 ----> ADDR 1       R1 = 10, R2 = 42
-    -- COP R5 R1 ----> ADDR 2       R1 = 10, R2 = 42, R5 = 10 
-    -- ADD R3 R2 R1 -> ADDR 3       R1 = 10, R2 = 42, R3 = 52, R5 = 10
-    -- MUL R2 R1 R5 -> ADDR 4       R1 = 10, R2 = 100, R3 = 52, R5 = 10
-    -- STORE @1 R3 --> ADDR 5       R1 = 10, R2 = 100, R3 = 52, R5 = 10
-    -- LOAD R4 @1 ---> ADDR 6       R1 = 10, R2 = 100, R3 = 52, R4 = 52, R5 = 10
+    -- COP R0 R1 ----> ADDR 2       R0 = 10, R1 = 10, R2 = 42
+    -- ADD R3 R1 R1 -> ADDR 3       R0 = 10, R1 = 10, R2 = 42, R3 = 20
+    -- MUL R4 R1 R1 -> ADDR 4       R0 = 10, R1 = 10, R2 = 42, R3 = 20, R4 = 100
+    -- STORE @1 R2 --> ADDR 5       R0 = 10, R1 = 10, R2 = 42, R3 = 20, R4 = 100  @1 contient la valeur de R2 donc 42
+    -- LOAD R4 @1 ---> ADDR 6       R0 = 10, R1 = 10, R2 = 0, R3 = 20, R4 = 42 marche pas encore car pas gerer les aleas
 
 begin
-    process 
-        begin
-            wait until CLK'event and CLK = '1'; 
-                OUTPUT <= cells(to_integer(unsigned(ADDR)));       
-    end process;
+
+    OUTPUT <= cells(to_integer(unsigned(ADDR)));       
+
 end Behavioral;

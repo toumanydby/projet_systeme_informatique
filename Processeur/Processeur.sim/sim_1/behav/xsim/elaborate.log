@@ -12,6 +12,9 @@ Compiling package std.standard
 Compiling package std.textio
 Compiling package ieee.std_logic_1164
 Compiling package ieee.numeric_std
+Compiling package ieee.std_logic_arith
+Compiling package ieee.std_logic_unsigned
+Compiling architecture behavioral of entity xil_defaultlib.hazards_manager [hazards_manager_default]
 Compiling architecture behavioral of entity xil_defaultlib.instruction_memory [instruction_memory_default]
 Compiling architecture behavioral of entity xil_defaultlib.register_bench [register_bench_default]
 Compiling architecture behavioral of entity xil_defaultlib.alu [alu_default]

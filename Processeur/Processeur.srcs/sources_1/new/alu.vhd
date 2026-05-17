@@ -21,12 +21,11 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.NUMERIC_STD.ALL;    
-
+use IEEE.STD_LOGIC_UNSIGNED.ALL;
 
 -- Uncomment the following library declaration if using
 -- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
+use IEEE.NUMERIC_STD.ALL;
 
 -- Uncomment the following library declaration if instantiating
 -- any Xilinx leaf cells in this code.
@@ -34,50 +33,52 @@ use IEEE.NUMERIC_STD.ALL;
 --use UNISIM.VComponents.all;
 
 entity alu is
-    Port ( A : in STD_LOGIC_VECTOR (7 downto 0);
-           B : in STD_LOGIC_VECTOR (7 downto 0);
-           Ctrl_Alu : in STD_LOGIC_VECTOR (2 downto 0);
-           N : out STD_LOGIC;
-           O : out STD_LOGIC;
-           Z : out STD_LOGIC;
-           C : out STD_LOGIC;
-           S : out STD_LOGIC_VECTOR (7 downto 0));
+    Port ( ctrl_alu : in STD_LOGIC_VECTOR(2 downto 0);
+           a : in STD_LOGIC_VECTOR(7 downto 0);
+           b : in STD_LOGIC_VECTOR(7 downto 0);
+           result : out STD_LOGIC_VECTOR(7 downto 0);
+           -- N: Négative, O: Overflow, Z: Nulle, C: Addition Carry
+           flags: out STD_LOGIC_VECTOR(3 downto 0));
 end alu;
 
- architecture Behavioral of alu is
-    signal tmp_a, tmp_b, tmp_res : std_logic_vector (15 downto 0) := (others => '0');
-
+architecture behavioral of alu is
+    signal tmp_a: STD_LOGIC_VECTOR(15 downto 0) := (others => '0');
+    signal tmp_b: STD_LOGIC_VECTOR(15 downto 0) := (others => '0');
+    
+    signal tmp_result: STD_LOGIC_VECTOR(15 downto 0) := (others => '0');
 begin
-
-    tmp_a( 7 downto 0 ) <= A;
-    tmp_b( 7 downto 0 ) <= B;
-    tmp_a(15 downto 8) <= (others => '0');
-    tmp_b(15 downto 8) <= (others => '0');
+    tmp_a(7 downto 0) <= a;
+    tmp_b(7 downto 0) <= b;
     
+    with ctrl_alu select
+        tmp_result <= STD_LOGIC_VECTOR(UNSIGNED(tmp_a) + UNSIGNED(tmp_b)) when "001",
+                  STD_LOGIC_VECTOR(UNSIGNED(tmp_a) - UNSIGNED(tmp_b)) when "011",
+                  STD_LOGIC_VECTOR(UNSIGNED(a) * UNSIGNED(b)) when "010",
+                  --STD_LOGIC_VECTOR(SIGNED(tmp_a) / SIGNED(tmp_b)) when "000",
+                  tmp_a and tmp_b when "101",
+                  tmp_a or tmp_b when "100",
+                  tmp_a xor tmp_b when "110",
+                  not tmp_a when "111",
+                  (others => 'X') when others;
+                  
+    result <= tmp_result(7 downto 0);
     
-    with Ctrl_Alu select
-        tmp_res <=  std_logic_vector((unsigned(tmp_a) + (unsigned(tmp_b)))) when "001",
-                    std_logic_vector((unsigned(tmp_a)) - (unsigned(tmp_b))) when "011", 
-                    std_logic_vector(unsigned(A) * unsigned(B)) when "010",
-                    std_logic_vector(unsigned(A) / unsigned(B)) when "000",
-                    (x"00" & (A or B)) when "100",
-                    (x"00" & (A and B)) when "101",
-                    (x"00" & (A xor B)) when "110",
-                    (x"00" & (not A)) when "111",
-                    (others => '0') when others;
+    -- N
+    with tmp_result(7) select
+        flags(3) <= '1' when '1',
+                    '0' when others;
+           
+    -- O
+    flags(2) <= '1' when ctrl_alu = "010" and tmp_result(15 downto 8) /= "00000000"
+                else '0';
     
-    S <= tmp_res(7 downto 0);
+    -- Z
+    with tmp_result(7 downto 0) select
+        flags(1) <= '1' when "00000000",
+                    '0' when others;
+                    
+    -- C
+    flags(0) <= '1' when ctrl_alu = "001" and tmp_result(8) = '1'
+                else '0';
     
-    N <= '1' when tmp_res(7) = '1' 
-        else '0';
-    
-    O <= '1' when ((tmp_res(15 downto 8) /= "00000000"  and Ctrl_Alu = "010")) or ((tmp_res(8) = '1') and Ctrl_Alu = "001")
-        else '0';
-
-    Z <= '1' when tmp_res(7 downto 0) = "00000000" 
-        else '0';
-
-    C <= '1' when tmp_res(8) = '1' 
-        else '0';
-        
-end Behavioral;
+end behavioral;

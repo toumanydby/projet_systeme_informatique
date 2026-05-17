@@ -47,20 +47,18 @@ architecture Behavioral of data_memory is
     signal cells : memory_cell := (others => (others => '0'));   
     
 begin    
-
     
+    -- Lecture ASYNCHRONE (combinatoire)
+    OUTPUT <= cells(to_integer(unsigned(ADDR)));
+
+    -- Écriture SYNCHRONE uniquement
     process 
-        begin
-            wait until CLK'event and CLK = '1';
-                if RST = '0' then 
-                    cells <= (others => (others => '0'));
-                    OUTPUT <= "00000000";
-                elsif RW = '0' then -- ecriture
-                    cells(to_integer(unsigned(ADDR))) <= INPUT;
-                    OUTPUT <= "00000000";
-                elsif RW = '1' and RST = '1' then -- lecture
-                    OUTPUT <= cells(TO_INTEGER(unsigned(ADDR)));
-                end if;
-        end process;
-        
+    begin
+        wait until CLK'event and CLK = '1';
+            if RST = '0' then 
+                cells <= (others => (others => '0'));
+            elsif RW = '0' then -- ecriture
+                cells(to_integer(unsigned(ADDR))) <= INPUT;
+            end if;
+    end process;
 end Behavioral;
