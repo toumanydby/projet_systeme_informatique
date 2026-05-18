@@ -41,7 +41,9 @@ entity register_bench is
            RST : in STD_LOGIC;
            CLK : in STD_LOGIC;
            QA : out STD_LOGIC_VECTOR (7 downto 0);
-           QB : out STD_LOGIC_VECTOR (7 downto 0));
+           QB : out STD_LOGIC_VECTOR (7 downto 0);
+           R1_out : out STD_LOGIC_VECTOR (7 downto 0));
+           
 end register_bench;
 
 
@@ -57,6 +59,8 @@ begin
         
     QB <= DATA when (W = B and w_in = '1')
         else registers(to_integer(unsigned(B)));
+    
+    R1_out <= DATA when (W = x"1" and w_in = '1') else registers(1);
     
     process 
         begin

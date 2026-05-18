@@ -36,8 +36,8 @@ entity data_path is
     Port ( RST : in std_logic;
            CLK : in std_logic;
            QA : out std_logic_vector(7 downto 0);
-           QB : out std_logic_vector(7 downto 0)
-);
+           QB : out std_logic_vector(7 downto 0);
+           R1 : out std_logic_vector(7 downto 0));
 end data_path;
 
 architecture Behavioral of data_path is
@@ -80,6 +80,9 @@ architecture Behavioral of data_path is
     
             op_di_ex : in STD_LOGIC_VECTOR (7 downto 0);
             a_di_ex  : in STD_LOGIC_VECTOR (3 downto 0);
+            
+            op_ex_mem : in STD_LOGIC_VECTOR (7 downto 0);
+            a_ex_mem : in STD_LOGIC_VECTOR (3 downto 0);
     
             hazard : out STD_LOGIC
         );
@@ -106,7 +109,8 @@ architecture Behavioral of data_path is
            RST : in STD_LOGIC;
            CLK : in STD_LOGIC;
            QA : out STD_LOGIC_VECTOR (7 downto 0);
-           QB : out STD_LOGIC_VECTOR (7 downto 0)
+           QB : out STD_LOGIC_VECTOR (7 downto 0);
+           R1_out : out STD_LOGIC_VECTOR (7 downto 0)
         );
      end component;   
      
@@ -206,14 +210,14 @@ end process;
         
     hazard_ctrl : hazards_manager
     port map(
-        op_li_di => op_li_di,
-        b_li_di  => b_li_di(3 downto 0),
-        c_li_di  => c_li_di(3 downto 0),
-    
-        op_di_ex => op_di_ex,
-        a_di_ex  => a_di_ex(3 downto 0),
-    
-        hazard => hazard_detected
+        op_li_di  => op_li_di,
+        b_li_di   => b_li_di(3 downto 0),
+        c_li_di   => c_li_di(3 downto 0),
+        op_di_ex  => op_di_ex,
+        a_di_ex   => a_di_ex(3 downto 0),
+        op_ex_mem => op_ex_mem,         
+        a_ex_mem  => a_ex_mem(3 downto 0), 
+        hazard    => hazard_detected
     );
     
     --port map de mémoire d'instructions
@@ -232,7 +236,8 @@ end process;
         RST => RST, 
         CLK => CLK, 
         QA => QA_out, 
-        QB => QB_out);
+        QB => QB_out,
+        R1_out => R1);
 
     -- Assignation des sorties de l'entité
     QA <= QA_out;
@@ -240,11 +245,11 @@ end process;
     
     -- mux entre Banc de registres et DI/EX
     mux_bench_di <= b_li_di when (op_li_di = x"06" or op_li_di = x"07")
-               else b_ex_mem when ((op_ex_mem >= x"01" and op_ex_mem <= x"07")
+               else b_ex_mem when ((op_ex_mem >= x"01" and op_ex_mem <= x"06")
                                     and b_li_di(3 downto 0) = a_ex_mem(3 downto 0))
                else QA_out;
                
-    mux_c_di <= b_ex_mem when ((op_ex_mem >= x"01" and op_ex_mem <= x"07")
+    mux_c_di <= b_ex_mem when ((op_ex_mem >= x"01" and op_ex_mem <= x"06")
                              and c_li_di(3 downto 0) = a_ex_mem(3 downto 0))
                else QB_out;   
                

@@ -1,0 +1,123 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Mon May 18 20:39:42 2026
+| Host         : insa-20485 running 64-bit Linux Mint 22
+| Command      : report_control_sets -verbose -file data_path_control_sets_placed.rpt
+| Design       : data_path
+| Device       : xc7a35t
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Total control sets                                       |    45 |
+|    Minimum number of control sets                        |    45 |
+|    Addition due to synthesis replication                 |     0 |
+|    Addition due to physical synthesis replication        |     0 |
+| Unused register locations in slices containing registers |     7 |
++----------------------------------------------------------+-------+
+* Control sets can be merged at opt_design using control_set_merge or merge_equivalent_drivers
+** Run report_qor_suggestions for automated merging and remapping suggestions
+
+
+2. Histogram
+------------
+
++--------------------+-------+
+|       Fanout       | Count |
++--------------------+-------+
+| Total control sets |    45 |
+| >= 0 to < 4        |     0 |
+| >= 4 to < 6        |     0 |
+| >= 6 to < 8        |     0 |
+| >= 8 to < 10       |    43 |
+| >= 10 to < 12      |     0 |
+| >= 12 to < 14      |     0 |
+| >= 14 to < 16      |     0 |
+| >= 16              |     2 |
++--------------------+-------+
+* Control sets can be remapped at either synth_design or opt_design
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |               0 |            0 |
+| No           | No                    | Yes                    |              47 |           17 |
+| No           | Yes                   | No                     |               0 |            0 |
+| Yes          | No                    | No                     |               0 |            0 |
+| Yes          | No                    | Yes                    |              18 |            4 |
+| Yes          | Yes                   | No                     |             344 |          131 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++----------------+----------------------------------------+--------------------+------------------+----------------+--------------+
+|  Clock Signal  |              Enable Signal             |  Set/Reset Signal  | Slice Load Count | Bel Load Count | Bels / Slice |
++----------------+----------------------------------------+--------------------+------------------+----------------+--------------+
+|  CLK_IBUF_BUFG | memory_data/cells[82][7]_i_1_n_0       | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[215][7]_i_1_n_0      | memory_data/p_0_in |                7 |              8 |         1.14 |
+|  CLK_IBUF_BUFG | memory_data/cells[240][7]_i_1_n_0      | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[248][7]_i_1_n_0      | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[252][7]_i_1_n_0      | memory_data/p_0_in |                7 |              8 |         1.14 |
+|  CLK_IBUF_BUFG | memory_data/cells[2][7]_i_1_n_0        | memory_data/p_0_in |                3 |              8 |         2.67 |
+|  CLK_IBUF_BUFG | memory_data/cells[3][7]_i_1_n_0        | memory_data/p_0_in |                7 |              8 |         1.14 |
+|  CLK_IBUF_BUFG | memory_data/cells[48][7]_i_1_n_0       | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[53][7]_i_1_n_0       | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[60][7]_i_1_n_0       | memory_data/p_0_in |                6 |              8 |         1.33 |
+|  CLK_IBUF_BUFG | memory_data/cells[80][7]_i_1_n_0       | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[81][7]_i_1_n_0       | memory_data/p_0_in |                1 |              8 |         8.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[1][7]_i_1_n_0        | memory_data/p_0_in |                1 |              8 |         8.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[83][7]_i_1_n_0       | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[85][7]_i_1_n_0       | memory_data/p_0_in |                3 |              8 |         2.67 |
+|  CLK_IBUF_BUFG | memory_data/cells[86][7]_i_1_n_0       | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[88][7]_i_1_n_0       | memory_data/p_0_in |                5 |              8 |         1.60 |
+|  CLK_IBUF_BUFG | memory_data/cells[89][7]_i_1_n_0       | memory_data/p_0_in |                4 |              8 |         2.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[90][7]_i_1_n_0       | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[91][7]_i_1_n_0       | memory_data/p_0_in |                1 |              8 |         8.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[92][7]_i_1_n_0       | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[93][7]_i_1_n_0       | memory_data/p_0_in |                1 |              8 |         8.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[94][7]_i_1_n_0       | memory_data/p_0_in |                8 |              8 |         1.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[19][7]_i_1_n_0       | memory_data/p_0_in |                4 |              8 |         2.00 |
+|  CLK_IBUF_BUFG | bench_register/registers[0][7]_i_1_n_0 | memory_data/p_0_in |                3 |              8 |         2.67 |
+|  CLK_IBUF_BUFG | bench_register/registers[1]_1          | memory_data/p_0_in |                4 |              8 |         2.00 |
+|  CLK_IBUF_BUFG | bench_register/registers[2]_2          | memory_data/p_0_in |                4 |              8 |         2.00 |
+|  CLK_IBUF_BUFG | bench_register/registers[3]_0          | memory_data/p_0_in |                3 |              8 |         2.67 |
+|  CLK_IBUF_BUFG | memory_data/cells[0][7]_i_2_n_0        | memory_data/p_0_in |                1 |              8 |         8.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[112][7]_i_1_n_0      | memory_data/p_0_in |                1 |              8 |         8.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[115][7]_i_1_n_0      | memory_data/p_0_in |                3 |              8 |         2.67 |
+|  CLK_IBUF_BUFG | memory_data/cells[116][7]_i_1_n_0      | memory_data/p_0_in |                1 |              8 |         8.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[120][7]_i_1_n_0      | memory_data/p_0_in |                1 |              8 |         8.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[124][7]_i_1_n_0      | memory_data/p_0_in |                8 |              8 |         1.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[145][7]_i_1_n_0      | memory_data/p_0_in |                1 |              8 |         8.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[146][7]_i_1_n_0      | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[149][7]_i_1_n_0      | memory_data/p_0_in |                3 |              8 |         2.67 |
+|  CLK_IBUF_BUFG | memory_data/cells[150][7]_i_1_n_0      | memory_data/p_0_in |                3 |              8 |         2.67 |
+|  CLK_IBUF_BUFG | memory_data/cells[16][7]_i_1_n_0       | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[176][7]_i_1_n_0      | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[180][7]_i_1_n_0      | memory_data/p_0_in |                5 |              8 |         1.60 |
+|  CLK_IBUF_BUFG | memory_data/cells[184][7]_i_1_n_0      | memory_data/p_0_in |                2 |              8 |         4.00 |
+|  CLK_IBUF_BUFG | memory_data/cells[18][7]_i_1_n_0       | memory_data/p_0_in |                4 |              8 |         2.00 |
+|  CLK_IBUF_BUFG | bench_register/op_li_di_reg[2]         | memory_data/p_0_in |                4 |             18 |         4.50 |
+|  CLK_IBUF_BUFG |                                        | memory_data/p_0_in |               17 |             47 |         2.76 |
++----------------+----------------------------------------+--------------------+------------------+----------------+--------------+
+
+

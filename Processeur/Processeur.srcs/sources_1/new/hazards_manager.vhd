@@ -39,22 +39,36 @@ entity hazards_manager is
 
         op_di_ex : in STD_LOGIC_VECTOR (7 downto 0);
         a_di_ex  : in STD_LOGIC_VECTOR (3 downto 0);
+        
+        op_ex_mem : in STD_LOGIC_VECTOR (7 downto 0);
+        a_ex_mem  : in STD_LOGIC_VECTOR (3 downto 0);
 
         hazard : out STD_LOGIC
     );
 end hazards_manager;
 
 architecture Behavioral of hazards_manager is
+
+    signal consumer_reads_reg : std_logic;
+    
     begin
 
- hazard <= '1' when (
-    -- instruction LI/DI qui lit un registre
-    (op_li_di = x"01" or op_li_di = x"02" or op_li_di = x"03" or op_li_di = x"04" or op_li_di = x"05" or op_li_di = x"08")
-    and
-    (b_li_di = a_di_ex or c_li_di = a_di_ex)
-    and
-    -- instruction précédente qui écrit dasn un registre
-    (op_di_ex >= x"01" and op_di_ex <= x"07"))
-    else '0';
+ consumer_reads_reg <= '1' when (
+        op_li_di = x"01" or op_li_di = x"02" or op_li_di = x"03" or
+        op_li_di = x"04" or op_li_di = x"05" or op_li_di = x"08"
+    ) else '0';
+
+    hazard <= '1' when (
+        -- Gap=1 : producteur en DI/EX, forwarding EX/MEM prendra le relais après 1 stall
+        (consumer_reads_reg = '1'
+         and (b_li_di = a_di_ex or c_li_di = a_di_ex)
+         and (op_di_ex >= x"01" and op_di_ex <= x"07"))
+    ) or (
+        -- Gap=2 : LOAD-USE spécifique - LOAD en EX/MEM ne peut pas être forwardé
+        (consumer_reads_reg = '1'
+         and (b_li_di = a_ex_mem or c_li_di = a_ex_mem)
+         and op_ex_mem = x"07")
+    ) else '0';
+
     
 end Behavioral;
