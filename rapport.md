@@ -1,5 +1,6 @@
 # Rapport Technique — Projet Systèmes Informatiques
 ## Du compilateur C vers le microprocesseur RISC pipeline
+**Auteurs: *Ospital Clément, Doumbouya Toumany***  
 
 ---
 
@@ -13,7 +14,7 @@ Le projet réalise une chaîne de compilation et d'exécution complète articul�
 2. **Microprocesseur RISC pipeline 5 étages** (VHDL) : exécute le code registre sur architecture synthétisable sur FPGA Xilinx Spartan 6.
 
 ```
-Source C  ──► Compilateur LEX/YACC ──► ASM mémoire ──► ASM registre ──► Processeur RISC
+Source C  ──► Compilateur LEX/YACC ──► ASM mémoire ──► Cross-Assembleur ──► ASM registre ──► Processeur RISC
 ```
 
 ### 1.2 Démarche de développement incrémentale
@@ -25,7 +26,7 @@ Source C  ──► Compilateur LEX/YACC ──► ASM mémoire ──► ASM re
 | 1 | Analyseur lexical seul (tokens affichés) | Reconnaissance des tokens du fichier `test.c` |
 | 2 | Analyseur syntaxique : déclarations, affectations, opérations arithmétiques, `printf` | Génération du code assembleur pour expressions simples |
 | 3 | Structures de contrôle (`if/else`, `while`) + pointeurs (`*`, `&`) | Fichier `test.c` complet compilé sans erreur |
-
+| 4 | Interpreteur de l'ASM et Cross-Assembleur pour passer d'un jeu d'instructions orienté mémoire à un orienté registre | Génération correcte grâce à la commande `make run-cross` |
 **Processeur VHDL — par instruction :**
 
 La conception du chemin de données a suivi l'ordre préconisé dans le sujet : `AFC` → `COP` → `ADD/SOU/MUL/DIV` → `LOAD` → `STORE`. Chaque instruction a été validée par simulation Vivado avant d'intégrer la suivante, limitant l'espace de débogage à chaque itération.
@@ -105,6 +106,38 @@ Si l'adresse en écriture (`W`) coïncide avec une adresse en lecture et que l'�
 | `printf(a)` | `tPRINT tPO Expression tPF` | `PRI addr` | — |
 | `*ptr = val` | `tMULT tVAR tAFFECT Expression` | `STORE @addr_cible val` | `RW_aux='0'`, `mux_mem_data=a_ex_mem` |
 | `x = *ptr` | `tMULT Expression` | `LOAD reg @addr` | `mux_data_re=Data_out`, `lc_mem_re='1'` |
+
+### 2.4 Le rôle de l'Interpréteur et du Cross-Assembleur
+Pour faire le lien entre le code C de haut niveau et le processeur physique (VHDL) dont le fonctionnement est très contraint, nous avons mis en place deux outils intermédiaires indispensables : l'interpréteur et le cross-assembleur.
+
+#### 1. L'Interpréteur (Validation logicielle)
+Le compilateur transforme le code C en opérations assembleur *"orientées mémoire"* (qui manipulent directement des cases mémoire, ex: `ADD @adr_res @adr_op1 @adr_op2`). 
+L'interpréteur (écrit en C) agit comme une machine virtuelle basique. Il lit ce code assembleur intermédiaire et l'exécute sur le champ.
+* **Le but :** Valider très rapidement que le compilateur fonctionne bien et que la logique du code source (calculs, if, while) a été traduite correctement, sans avoir besoin d'attendre ou de dépendre de la simulation VHDL complexe. C'est un outil de test et de débogage logiciel.
+
+#### 2. Le Cross-Assembleur (Le pont vers le matériel)
+Le microprocesseur que nous avons codé en VHDL possède une architecture **RISC Load/Store**. Cela signifie que ses unités de calcul ne savent additionner ou multiplier *que* des valeurs pré-chargées dans des **registres internes** très rapides, et non pas des variables stockées directement dans la mémoire de données.
+
+Or, notre compilateur génère des instructions de haut niveau agissant sur la mémoire. Le rôle du **cross-assembleur** (écrit en Python) est donc de traduire cet assembleur "mémoire" en véritable assembleur "registre" compréhensible par le processeur physique. 
+
+Pour toute instruction arithmétique globale, le cross-assembleur va générer des micro-instructions en suivant toujours le même squelette :
+1. **LOAD** : on charge la première variable depuis la mémoire dans le registre 0.
+2. **LOAD** : on charge la seconde variable depuis la mémoire dans le registre 1.
+3. **OPÉRATION** (`ADD`, `SUB`, `MUL`, etc.) : l'ALU fait l'opération entre le registre 0 et le registre 1, puis stocke le résultat dans le registre 1.
+4. **STORE** : on sauvegarde le résultat obtenu dans le registre 1 vers sa case mémoire de destination finale.
+
+**Exemple de traduction :**
+Pour un simple `a = b + c` (où `b` est à l'adresse 4, `c` à l'adresse 8 et `a` à l'adresse 0) :
+* *Code généré par le compilateur :* `ADD 0 4 8`
+* *Code traduit par le cross-assembleur :* 
+  ```assembly
+  LOAD 0 4  (R0 = memoire[4])
+  LOAD 1 8  (R1 = memoire[8])
+  ADD 1 1 0 (R1 = R1 + R0)
+  STORE 0 1 (memoire[0] = R1)
+    ```
+
+**PS:** *Noter que les differentes operations LOAD STORE ADD, ... doivent être converties en opcode correspondant pour matcher le jeu d'instructions de notre processeur. Chose qui n'est pas le cas a la fin de notre projet car nous n'avons pas fait le lien entre le l'output du cross-assembleur et le processeur, nous loadons des données sous le bon format directement dans la memoire d'instructions pour effectuer les tests et autres.* 
 
 ---
 
@@ -207,7 +240,7 @@ COP R5 R1   → R5 = 10
 ADD R3 R2 R1 → R3 = 52
 MUL R2 R1 R5 → R2 = 100
 STORE @1 R3 → MEM[1] = 52
-LOAD R4 @1  → R4 = 52  # qui ne marche pas encore à cause de la gestion d'aléas non finie
+LOAD R4 @1  → R4 = 52
 ```
 
 Les chronogrammes de simulation ont confirmé :
