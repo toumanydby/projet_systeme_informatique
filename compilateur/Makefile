@@ -3,15 +3,16 @@ LEX       = src/lexerv2.l
 
 BIN_DIR   = bin
 BIN       = compil.exe
+INTERP    = interp.exe
 
 CC        = gcc
 CFLAGS    = -Wall -g
 
 OBJ       = $(addprefix $(BIN_DIR)/, y.tab.o lex.yy.o symbol_table.o)
 
-.PHONY: all run clean
+.PHONY: all run clean run-interp run-cross
 
-all: $(BIN)
+all: $(BIN) $(INTERP)
 
 $(BIN_DIR):
 	mkdir -p $(BIN_DIR)
@@ -28,8 +29,17 @@ $(BIN_DIR)/%.o: src/%.c | $(BIN_DIR)
 $(BIN): $(OBJ) | $(BIN_DIR)
 	$(CC) $(CFLAGS) $(CPPFLAGS) $^ -o $@
 
+$(INTERP): src/interpreteur.c | $(BIN_DIR)
+	$(CC) $(CFLAGS) $< -o $@
+
 run: $(BIN)
 	./$(BIN) < src/test.c
 
+run-interp: $(INTERP)
+	./$(INTERP) output.asm
+
+run-cross:
+	python3 src/cross-assembleur.py
+
 clean:
-	rm -f $(OBJ) $(BIN) src/y.tab.c src/y.tab.h src/lex.yy.c
+	rm -f $(OBJ) $(BIN) $(INTERP) src/y.tab.c src/y.tab.h src/lex.yy.c
